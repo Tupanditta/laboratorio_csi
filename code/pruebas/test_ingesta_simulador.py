@@ -51,10 +51,10 @@ class Laboratorio:
         esperar(lambda: self.registro.read_text().count("Conectado al broker") > conexiones)
         return proceso
 
-    def simular(self, escenario, segundos, sensores=1):
+    def simular(self, escenario, segundos, sensores=1, *opciones):
         return self._lanzar(
             "simulador", escenario, "--sensores", str(sensores), "--duracion", str(segundos),
-            "--velocidad", str(VELOCIDAD),
+            "--velocidad", str(VELOCIDAD), *opciones,
         )  # fmt: skip
 
     def consultar(self, sql):
@@ -145,6 +145,18 @@ def test_los_mensajes_invalidos_no_crean_eventos(laboratorio, oyente):
     parar(ingesta)
     assert len(laboratorio.eventos()) == movimientos(oyente, "sim-1").count("ON") > 1
     assert "mensajes descartados" in laboratorio.registro.read_text()
+
+
+def test_el_csi_no_cambia_los_eventos(laboratorio, oyente):
+    """La ingesta sabe si la placa de laboratorio está conectada, pero no toca su CSI."""
+    ingesta = laboratorio.ingesta()
+    assert laboratorio.simular("movimiento", 60, 1, "--laboratorio").wait(30) == 0
+    esperar(lambda: laboratorio.desconectados() >= {"sim-1", "sim-lab"})
+    parar(ingesta)
+    eventos = laboratorio.eventos()
+    assert {e[1] for e in eventos} == {"sim-1"}
+    assert len(eventos) == movimientos(oyente, "sim-1").count("ON") > 0
+    assert "descartados" not in laboratorio.registro.read_text()
 
 
 def test_tras_un_corte_brusco_continua_el_mismo_evento(laboratorio, oyente):

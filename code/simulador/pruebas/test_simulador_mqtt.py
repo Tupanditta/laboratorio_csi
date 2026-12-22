@@ -11,10 +11,12 @@ from pathlib import Path
 import pytest
 
 from contratos import temas
+from contratos.csi import decodificar
 from contratos.mensajes import SaludModulo
 from simulador.conexion import ErrorDeBroker, conectar_placa
 from simulador.config import Config
 from simulador.ejecutor import ejecutar
+from simulador.escenarios import LABORATORIO
 
 pytestmark = pytest.mark.integracion
 CODE = Path(__file__).resolve().parents[2]
@@ -55,6 +57,15 @@ def test_dos_sensores_publican_como_las_placas(config, ingesta, conectar):
     primero, *_, ultimo = panel.valores(SALUD)
     assert SaludModulo.model_validate_json(primero).estado == "funciona"
     assert ultimo == ""
+
+
+def test_el_sensor_de_laboratorio_envia_csi(config, ingesta):
+    sensores = ["sim-1", LABORATORIO]
+    ejecutar(config, "movimiento", sensores, 1, 20, velocidad=20, mostrar=lambda _: None)
+    assert ingesta.esperar(tema(LABORATORIO, temas.STATUS), "offline")
+    csi = tema(LABORATORIO, temas.CSI_BRUTO)
+    recibidos = [decodificar(valor) for t, valor, _ in ingesta.recibidos if t == csi]
+    assert [lote.secuencia for lote in recibidos] == list(range(80))
 
 
 def test_el_apagon_lo_anuncia_el_broker(config, ingesta):
@@ -104,3 +115,10 @@ def test_linea_de_ordenes_se_cierra_bien(config, ingesta, senal):
     assert (proceso.returncode, errores) == (0, "")
     assert "sim-1  empieza a calibrar" in salida
     assert ingesta.esperar(tema("sim-1", temas.STATUS), "offline")
+
+
+def test_hace_falta_algun_sensor():
+    orden = [sys.executable, "-m", "simulador", "movimiento", "--sensores", "0"]
+    proceso = subprocess.run(orden, cwd=CODE, capture_output=True, text=True)
+    assert proceso.returncode == 2
+    assert "--laboratorio" in proceso.stderr

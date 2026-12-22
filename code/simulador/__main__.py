@@ -7,7 +7,7 @@ import sys
 from simulador.conexion import ErrorDeBroker
 from simulador.config import ErrorDeConfiguracion, leer
 from simulador.ejecutor import ejecutar
-from simulador.escenarios import ESCENARIOS
+from simulador.escenarios import ESCENARIOS, LABORATORIO
 
 MAX_SENSORES = 2  # Los que tienen permiso en despliegue/broker/permisos.acl.
 
@@ -23,12 +23,23 @@ def _opciones() -> argparse.ArgumentParser:
     lista = "\n".join(f"  {n:<12} {(f.__doc__ or '').strip()}" for n, f in ESCENARIOS.items())
     opciones = argparse.ArgumentParser(
         prog="python -m simulador",
-        description="Imita a los sensores de detección para probar el servidor sin placas.",
+        description="Imita a los sensores para probar el servidor sin placas.",
         epilog=f"escenarios:\n{lista}",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     opciones.add_argument("escenario", choices=ESCENARIOS)
-    opciones.add_argument("--sensores", type=int, choices=range(1, MAX_SENSORES + 1), default=2)
+    opciones.add_argument(
+        "--sensores",
+        type=int,
+        choices=range(MAX_SENSORES + 1),
+        default=2,
+        help="sensores de detección (2 por defecto)",
+    )
+    opciones.add_argument(
+        "--laboratorio",
+        action="store_true",
+        help=f"añade {LABORATORIO}, que envía CSI en bruto desde la habitación de sim-1",
+    )
     opciones.add_argument(
         "--duracion", type=_positivo, metavar="S", help="segundos simulados (sin fin por defecto)"
     )
@@ -45,9 +56,14 @@ def _opciones() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    opciones = _opciones().parse_args()
+    analizador = _opciones()
+    opciones = analizador.parse_args()
     signal.signal(signal.SIGTERM, signal.default_int_handler)  # Se cierra igual que con Ctrl+C.
     sensores = [f"sim-{n}" for n in range(1, opciones.sensores + 1)]
+    if opciones.laboratorio:
+        sensores.append(LABORATORIO)
+    if not sensores:
+        analizador.error("con --sensores 0 hace falta --laboratorio")
     try:
         config = leer()
         print(

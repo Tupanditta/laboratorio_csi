@@ -5,13 +5,17 @@ misma semilla y el mismo sensor, la secuencia es siempre la misma (RNF-27).
 """
 
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 from random import Random
 
 from contratos import temas
+from contratos.csi import codificar
+from simulador.canal import Canal
 
 EVALUACION_MS = 250  # Cada cuánto publica ESPectre la puntuación.
+LABORATORIO = "sim-lab"  # Único que envía CSI en bruto.
+PAREJA = "sim-1"  # Está en la misma habitación que el de laboratorio.
 CALIBRACION_MS = 10_000
 UMBRAL = 0.5
 CONFIRMAR_INICIO = 4  # Evaluaciones seguidas sobre el umbral (`motion_on_hits`).
@@ -33,6 +37,7 @@ class Accion:
     tema: str = ""
     valor: bytes = b""
     retenido: bool = True  # ESPHome retiene por defecto lo que publica.
+    valido: bool = True
 
 
 @dataclass
@@ -99,6 +104,41 @@ class _Placa:
         yield self._accion(Tipo.ENMUDECER)
 
 
+@dataclass
+class _PlacaLaboratorio(_Placa):
+    """Ve los mismos movimientos que su compañero, pero envía el CSI sin interpretarlo.
+
+    Recibe el mismo azar que él y lo consume igual. La señal usa otro distinto.
+    """
+
+    canal: Canal = field(kw_only=True)
+    _secuencia: int = 0
+    _arranque_ms: int = 0
+
+    def arrancar(self) -> Iterator[Accion]:
+        self._secuencia, self._arranque_ms = 0, self.ms
+        yield self._accion(Tipo.CONECTAR)
+        yield from self.calibrar()
+
+    def calibrar(self) -> Iterator[Accion]:
+        # Esta placa no calibra: sigue enviando mientras lo hace su compañero.
+        for _ in range(CALIBRACION_MS // EVALUACION_MS):
+            self.ms += EVALUACION_MS
+            yield self._csi(hay_alguien=False)
+        self.movimiento, self._seguidas = False, 0
+
+    def _medir(self, hay_alguien: bool) -> Iterator[Accion]:
+        for _ in super()._medir(hay_alguien):
+            pass
+        yield self._csi(hay_alguien)
+
+    def _csi(self, hay_alguien: bool) -> Accion:
+        inicio = self.ms - self._arranque_ms - EVALUACION_MS
+        lote = self.canal.lote(self._secuencia, inicio, EVALUACION_MS, hay_alguien)
+        self._secuencia += 1
+        return self.publicar(temas.CSI_BRUTO, codificar(lote), retenido=False)
+
+
 def _movimiento(placa: _Placa) -> Iterator[Accion]:
     """Alguien entra y sale de la habitación."""
     yield from placa.arrancar()
@@ -159,16 +199,25 @@ INVALIDOS: tuple[tuple[str, bytes], ...] = (
 )
 
 
+CSI_INVALIDOS: tuple[tuple[str, bytes], ...] = (
+    (temas.CSI_BRUTO, b""),
+    (temas.CSI_BRUTO, b"\x00\x01"),  # Cabecera incompleta
+    (temas.CSI_BRUTO, b"\xff" + bytes(8)),  # Formato desconocido
+    (temas.CSI_BRUTO, b"\x00" + b"\xff" * 8),  # Dice tener más datos de los que trae
+    (temas.CSI_BRUTO, bytes(9)),  # Sin paquetes
+)
+
+
 def _invalidos(placa: _Placa) -> Iterator[Accion]:
     """Movimiento normal con mensajes incorrectos intercalados."""
     # Los errores usan su propio azar: los mensajes válidos son los mismos que en `movimiento`.
     azar = Random(f"invalidos:{placa.sensor_id}")
+    opciones = CSI_INVALIDOS if isinstance(placa, _PlacaLaboratorio) else INVALIDOS
     for accion in _movimiento(placa):
         yield accion
-        if accion.tema.endswith(temas.MOVEMENT) and azar.random() < 0.25:
-            sufijo, valor = azar.choice(INVALIDOS)
-            tema = temas.de_placa(placa.sensor_id, sufijo)
-            yield Accion(accion.ms, placa.sensor_id, Tipo.PUBLICAR, tema, valor, retenido=False)
+        if accion.tema.endswith((temas.MOVEMENT, temas.CSI_BRUTO)) and azar.random() < 0.25:
+            sufijo, valor = azar.choice(opciones)
+            yield replace(placa.publicar(sufijo, valor, retenido=False), valido=False)
 
 
 ESCENARIOS: dict[str, Callable[[_Placa], Iterator[Accion]]] = {
@@ -185,4 +234,9 @@ def generar(escenario: str, sensor_id: str, semilla: int) -> Iterator[Accion]:
     """Acciones de un sensor, sin fin. Cada sensor tiene su propia secuencia."""
     if not sensor_id.startswith("sim-"):
         raise ValueError("Los sensores simulados empiezan siempre por «sim-»")
-    return ESCENARIOS[escenario](_Placa(sensor_id, Random(f"{semilla}:{sensor_id}")))
+    if sensor_id == LABORATORIO:
+        canal = Canal(Random(f"{semilla}:{sensor_id}"))
+        placa = _PlacaLaboratorio(sensor_id, Random(f"{semilla}:{PAREJA}"), canal=canal)
+    else:
+        placa = _Placa(sensor_id, Random(f"{semilla}:{sensor_id}"))
+    return ESCENARIOS[escenario](placa)
