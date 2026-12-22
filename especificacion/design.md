@@ -4,9 +4,7 @@ Este documento fija los lenguajes, herramientas, métodos y protocolos con los q
 
 **Alcance actual:** el backend. La interfaz web y móvil se especificará cuando el backend esté terminado (sección 12).
 
-**Estado de cada decisión:**
-- **Decidido:** lo ha elegido el propietario o viene de la especificación.
-- **Propuesto:** elección técnica pendiente de su visto bueno.
+**Estado de las decisiones:** todas las de este documento están confirmadas por el propietario. Lo que falta por decidir se marca como `[por definir]` y se resume en la sección 13.
 
 ---
 
@@ -14,24 +12,24 @@ Este documento fija los lenguajes, herramientas, métodos y protocolos con los q
 
 | Tema | Decisión | Estado |
 |---|---|---|
-| Lenguaje | Python 3.12 o posterior | Decidido (RES-09); versión propuesta |
+| Lenguaje | Python 3.12 o posterior | Decidido (RES-09) |
 | Comunicación | MQTT | Decidido (RES-10) |
 | Datos | SQLite, un archivo por módulo escritor y dos en el panel | Decidido (RES-11, RES-14) |
 | Integración | Servicio propio, sin Home Assistant | Decidido (RES-08) |
 | Arquitectura | Un proceso por módulo | Decidido (RES-12) |
 | Acceso al panel | Tailscale con HTTPS, e inicio de sesión | Decidido (RES-26, RF-22) |
 | Firmware | ESPHome + ESPectre; ESP-IDF + `esp-csi` | Decidido (RES-07) |
-| Broker | Mosquitto | Propuesto |
-| Cliente MQTT | `paho-mqtt` | Propuesto |
-| Servidor web | FastAPI con Uvicorn | Propuesto |
-| Validación de mensajes | Pydantic | Propuesto |
-| Acceso a SQLite | Módulo `sqlite3` de Python, con SQL escrito a mano | Propuesto |
-| Cálculo | NumPy | Propuesto |
-| Contraseñas | Argon2id, con `argon2-cffi` | Propuesto |
-| Pruebas y estilo | `pytest` y `ruff` | Propuesto |
-| Ejecución | Servicios de `systemd` | Propuesto |
+| Broker | Mosquitto | Decidido |
+| Cliente MQTT | `paho-mqtt` | Decidido |
+| Servidor web | FastAPI con Uvicorn | Decidido |
+| Validación de mensajes | Pydantic | Decidido |
+| Acceso a SQLite | Módulo `sqlite3` de Python, con SQL escrito a mano | Decidido |
+| Cálculo | NumPy | Decidido |
+| Contraseñas | Argon2id, con `argon2-cffi` | Decidido |
+| Pruebas y estilo | `pytest` y `ruff` | Decidido |
+| Ejecución | Servicios de `systemd` | Decidido |
 
-**Motivos de las propuestas:**
+**Motivos de las elecciones técnicas:**
 - **Mosquitto:** consume poco, y ofrece usuarios, permisos por tema y mensajes retenidos.
 - **FastAPI:** permite dividir las rutas por sección y enviar datos en vivo. Comparte Pydantic con los mensajes MQTT.
 - **`sqlite3` sin ORM:** el esquema ya está escrito en SQL y es pequeño; una capa más no aporta claridad.
@@ -180,7 +178,7 @@ Formato provisional para el simulador, versión `formato = 0`. El definitivo que
 
   Además, cada módulo publica en su propio `lab/v1/salud/<modulo>`. Los permisos del simulador se dan a identificadores concretos (`sim-1`, `sim-2`…), porque los comodines de MQTT no admiten prefijos parciales.
 - El broker escucha en la red local y en el propio servidor; el cortafuegos bloquea el resto (RES-21).
-- **Riesgo aceptado (propuesto):** las placas se conectan sin TLS, protegidas solo por el cifrado de la Wi‑Fi. Quien ya esté dentro de la red local podría intentar leer ese tráfico. ESPHome admite TLS si más adelante se quiere añadir.
+- **Riesgo aceptado:** las placas se conectan sin TLS, protegidas solo por el cifrado de la Wi‑Fi. Quien ya esté dentro de la red local podría intentar leer ese tráfico. ESPHome admite TLS si más adelante se quiere añadir.
 
 ---
 
@@ -200,7 +198,7 @@ Formato provisional para el simulador, versión `formato = 0`. El definitivo que
 | Sin movimiento | `motion = OFF` | Cierra el evento con `normal` |
 | Con movimiento | `motion = ON` | Abre un evento si no hay otro |
 
-- **Falta de lecturas (propuesto):** si un sensor conectado pasa 10 s sin enviar puntuación, su movimiento pasa a desconocido. Cubre el caso de una placa conectada pero sin CSI utilizable.
+- **Falta de lecturas:** si un sensor conectado pasa 10 s sin enviar puntuación, su movimiento pasa a desconocido. Cubre el caso de una placa conectada pero sin CSI utilizable.
 - **Mensajes retenidos:** se aplica la tabla de `base_datos.md`, sección 5.
 - **Base bloqueada:** la cola conserva todos los eventos durante al menos 60 s (RNF-07). Si crece demasiado, primero se descartan actualizaciones de puntuación, nunca inicios ni cierres.
 - **Reinicio:** al arrancar se leen los eventos en curso de la base, para continuarlos o cerrarlos.
@@ -234,7 +232,7 @@ Formato provisional para el simulador, versión `formato = 0`. El definitivo que
 - Un error en un algoritmo se anota y lo detiene solo a él. El proceso es común, así que un bloqueo total sí afecta a todos; lo detecta el mensaje de salud.
 - La traza se publica como máximo 4 veces por segundo.
 
-### Algoritmo propio de movimiento (0.3.0, propuesto)
+### Algoritmo propio de movimiento (0.3.0)
 
 | Paso | Qué hace |
 |---|---|
@@ -310,7 +308,7 @@ Los algoritmos de intensidad, caídas y conteo quedan `[por definir]` hasta tene
 ### Bases de datos
 - Cada módulo crea y migra solo sus archivos al arrancar, con migraciones numeradas y en una transacción.
 - Antes de migrar se hace una copia. Si la migración falla, el módulo no arranca y los demás siguen.
-- **Copias (propuesto):** diarias, conservando 7, de todas las bases salvo `captura.db`, por su tamaño. Están en el mismo disco, así que no protegen si este se rompe.
+- **Copias:** diarias, conservando 7, de todas las bases salvo `captura.db`, por su tamaño. Están en el mismo disco, así que no protegen si este se rompe.
 
 ### Registros
 - Cada módulo escribe en la salida estándar y `systemd` los guarda.
