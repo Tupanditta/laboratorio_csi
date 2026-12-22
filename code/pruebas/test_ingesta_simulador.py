@@ -192,3 +192,26 @@ def test_base_bloqueada_mientras_llegan_movimientos(laboratorio, oyente):
     esperar(lambda: len(laboratorio.eventos()) == esperado > 2)
     assert all(e[2] for e in laboratorio.eventos())
     parar(ingesta)
+
+
+def test_el_tiempo_parada_consta_como_un_corte(laboratorio):
+    """Si no, el histórico lo enseñaría como un rato sin movimiento (CU-04)."""
+    ingesta = laboratorio.ingesta()
+    simulador = laboratorio.simular("tranquila", 2000)
+    estado = "SELECT actualizado_en FROM estado_sensor WHERE sensor_id = 'sim-1' AND movimiento = 0"
+    esperar(lambda: laboratorio.consultar(estado))
+    ingesta.kill()
+    ingesta.wait()
+    ((parada,),) = laboratorio.consultar(estado)
+    time.sleep(10)
+    vuelta = time.time() * 1000
+    ingesta = laboratorio.ingesta()
+    incidencias = (
+        "SELECT tipo, instante FROM evento_sensor WHERE sensor_id = 'sim-1' ORDER BY id DESC"
+    )
+    esperar(lambda: laboratorio.consultar(incidencias)[0][1] > vuelta)
+    conectado, desconectado = laboratorio.consultar(incidencias)[:2]
+    assert conectado[0] == "conectado"
+    assert desconectado == ("desconectado", parada)
+    parar(simulador)
+    parar(ingesta)

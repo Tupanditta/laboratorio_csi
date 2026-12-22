@@ -136,6 +136,8 @@ class SensorGuardado:
     inicio: int = 0
     media: float | None = None
     maxima: float | None = None
+    movimiento: bool | None = None
+    conexion_registrada: bool | None = None  # Según la última incidencia
 
 
 @dataclass
@@ -188,15 +190,20 @@ class Ingesta:
         self._nuevo_id = nuevo_id
         self._desde = ahora
         self._cambios: list[Cambio] = []
-        self._sensores = {g.sensor_id: self._restaurar(g) for g in guardados}
+        self._sensores = {g.sensor_id: self._restaurar(g, ahora) for g in guardados}
 
-    @staticmethod
-    def _restaurar(guardado: SensorGuardado) -> _Sensor:
+    def _restaurar(self, guardado: SensorGuardado, ahora: int) -> _Sensor:
+        registrada = guardado.conexion_registrada
         sensor = _Sensor(
             guardado.sensor_id,
-            conexion_registrada=guardado.conectado,
+            conexion_registrada=guardado.conectado if registrada is None else registrada,
             calibracion_registrada=guardado.calibrando,
         )
+        # Con el movimiento conocido se guarda cada segundo: así se sabe cuándo se paró la
+        # ingesta. Sin registrarlo, ese tiempo parecería tranquilo en el histórico.
+        parada = ahora - guardado.actualizado_en >= SIN_LECTURAS_MS
+        if guardado.movimiento is not None and parada:
+            self._registrar_conexion(sensor, False, guardado.actualizado_en)
         if guardado.evento_id is not None:
             sensor.evento = _Evento(guardado.evento_id, guardado.inicio, maxima=guardado.maxima)
             if guardado.media is not None:
@@ -239,6 +246,7 @@ class Ingesta:
             ):
                 self._cerrar(sensor, Motivo.SIN_CONEXION, ahora)
                 sensor.movimiento = sensor.puntuacion = None
+                self._registrar_conexion(sensor, False, ahora)
             self._notificar(sensor, ahora)
         return self._entregar()
 
@@ -301,17 +309,13 @@ class Ingesta:
             self._cerrar(sensor, Motivo.SIN_CONEXION, ahora)
         sensor.conectado = True
         sensor.ultima_lectura = ahora
-        if sensor.conexion_registrada is not True:
-            self._registrar(sensor, Incidencia.CONECTADO, ahora)
-        sensor.conexion_registrada = True
+        self._registrar_conexion(sensor, True, ahora)
 
     def _desconectar(self, sensor: _Sensor, ahora: int) -> None:
         self._cerrar(sensor, Motivo.SIN_CONEXION, ahora)
         sensor.conectado = False
         sensor.calibrando = sensor.movimiento = sensor.puntuacion = sensor.comunicado = None
-        if sensor.conexion_registrada is not False:
-            self._registrar(sensor, Incidencia.DESCONECTADO, ahora)
-        sensor.conexion_registrada = False
+        self._registrar_conexion(sensor, False, ahora)
         sensor.calibracion_registrada = None
         sensor.umbral_publicado = None  # Al volver se publica otra vez, por si cambió el broker.
 
@@ -330,6 +334,7 @@ class Ingesta:
     def _mover(
         self, sensor: _Sensor, hay: bool, ahora: int, estimado: bool, motivo: Motivo
     ) -> None:
+        self._registrar_conexion(sensor, True, ahora)  # Por si vuelve de un corte de lecturas.
         if hay and sensor.evento is None:
             sensor.evento = _Evento(self._nuevo_id(), ahora)
             self._cambios.append(EventoAbierto(sensor.evento.id, sensor.id, ahora, estimado))
@@ -368,6 +373,13 @@ class Ingesta:
         )
 
     # --- Salidas ---
+
+    def _registrar_conexion(self, sensor: _Sensor, conectado: bool, instante: int) -> None:
+        """Para el histórico, estar conectado sin enviar lecturas es como no estarlo."""
+        if sensor.conexion_registrada is not conectado:
+            tipo = Incidencia.CONECTADO if conectado else Incidencia.DESCONECTADO
+            self._registrar(sensor, tipo, instante)
+        sensor.conexion_registrada = conectado
 
     def _registrar(self, sensor: _Sensor, tipo: Incidencia, ahora: int) -> None:
         self._cambios.append(IncidenciaRegistrada(sensor.id, tipo, ahora))
