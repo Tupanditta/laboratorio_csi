@@ -13,6 +13,7 @@ from ingesta.logica import (
     Ingesta,
     Lectura,
     SensorGuardado,
+    UmbralCambiado,
 )
 
 
@@ -244,3 +245,20 @@ def test_lecturas_numeradas_y_estado_guardado_una_vez_por_segundo():
     periodicos = b.de_tipo(EstadoCambiado)[antes:]
     assert len(periodicos) == 10
     assert not any(c.publicar for c in periodicos)
+
+
+def test_el_umbral_se_publica_al_conocerlo_y_cuando_cambia():
+    banco = Banco().recibir(Campo.UMBRAL, 0.4)  # Sin conexión confirmada, no cuenta.
+    banco.lista()
+    for umbral in (0.5, 0.5, 0.6):
+        banco.recibir(Campo.UMBRAL, umbral)
+    assert [c.umbral for c in banco.de_tipo(UmbralCambiado)] == [0.5, 0.6]
+
+
+def test_el_umbral_se_publica_de_nuevo_si_se_pierde_el_broker():
+    banco = Banco().lista().recibir(Campo.UMBRAL, 0.5)
+    banco.logica.broker_perdido(banco.ahora)
+    for campo, valor in ((Campo.UMBRAL, 0.5), (Campo.CONEXION, True)):
+        banco.recibir(campo, valor, retenido=True)
+    banco.esperar(1000)
+    assert [c.umbral for c in banco.de_tipo(UmbralCambiado)] == [0.5, 0.5]

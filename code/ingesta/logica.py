@@ -105,6 +105,14 @@ class Lectura:
     movimiento: bool | None
 
 
+@dataclass(frozen=True)
+class UmbralCambiado:
+    """No se guarda: solo se publica como configuración de ESPectre."""
+
+    sensor_id: str
+    umbral: float
+
+
 Cambio = (
     EstadoCambiado
     | EventoAbierto
@@ -112,6 +120,7 @@ Cambio = (
     | EventoCerrado
     | IncidenciaRegistrada
     | Lectura
+    | UmbralCambiado
 )
 
 
@@ -155,6 +164,7 @@ class _Sensor:
     movimiento: bool | None = None
     puntuacion: float | None = None
     umbral: float | None = None
+    umbral_publicado: float | None = None
     comunicado: bool | None = None  # Último movimiento que dijo la placa.
     evento: _Evento | None = None
     secuencia: int = 0
@@ -272,6 +282,9 @@ class Ingesta:
                 self._calibrar(sensor, bool(valor), ahora)
             case Campo.UMBRAL:
                 sensor.umbral = valor
+                if valor != sensor.umbral_publicado:
+                    sensor.umbral_publicado = valor
+                    self._cambios.append(UmbralCambiado(sensor.id, valor))
             case Campo.MOVIMIENTO if not sensor.calibrando:
                 sensor.ultima_lectura = ahora
                 sensor.comunicado = bool(valor)
@@ -300,6 +313,7 @@ class Ingesta:
             self._registrar(sensor, Incidencia.DESCONECTADO, ahora)
         sensor.conexion_registrada = False
         sensor.calibracion_registrada = None
+        sensor.umbral_publicado = None  # Al volver se publica otra vez, por si cambió el broker.
 
     def _calibrar(self, sensor: _Sensor, empieza: bool, ahora: int) -> None:
         if empieza:

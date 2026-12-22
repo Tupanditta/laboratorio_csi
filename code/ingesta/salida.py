@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 from contratos import temas
 from contratos.mensajes import (
+    ConfigAlgoritmo,
     EstadoModulo,
     EstadoSensor,
     EventoMovimiento,
@@ -13,7 +14,14 @@ from contratos.mensajes import (
     TipoEvento,
 )
 from ingesta import VERSION
-from ingesta.logica import Cambio, EstadoCambiado, EventoAbierto, EventoCerrado, Lectura
+from ingesta.logica import (
+    Cambio,
+    EstadoCambiado,
+    EventoAbierto,
+    EventoCerrado,
+    Lectura,
+    UmbralCambiado,
+)
 
 
 class Publicacion(NamedTuple):
@@ -56,6 +64,15 @@ def publicacion(cambio: Cambio) -> Publicacion | None:
                 puntuacion_max=cambio.maxima,
             )
             return Publicacion(temas.evento_sensor(cambio.sensor_id), evento, 1, False)
+        case UmbralCambiado():
+            # ESPectre no dice su versión y calcula dentro de la placa: no hay pasos que
+            # explicar (RES-28).
+            config = ConfigAlgoritmo(
+                version="desconocida", parametros={"umbral": cambio.umbral}, pasos=()
+            )
+            return Publicacion(
+                temas.config_algoritmo("espectre", cambio.sensor_id), config, 1, True
+            )
     return None
 
 

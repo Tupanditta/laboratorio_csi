@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 
 from ingesta.datos import Almacen
-from ingesta.logica import Cambio, EstadoCambiado, EventoActualizado, Lectura
+from ingesta.logica import Cambio, EstadoCambiado, EventoActualizado, Lectura, UmbralCambiado
 
 registro = logging.getLogger("ingesta.escritor")
 REINTENTO_S = 0.5
@@ -44,7 +44,7 @@ class Escritor(threading.Thread):
         self._parar = False
 
     def guardar(self, cambios: list[Cambio]) -> None:
-        nuevos = [cambio for cambio in cambios if not isinstance(cambio, Lectura)]
+        nuevos = [cambio for cambio in cambios if not isinstance(cambio, Lectura | UmbralCambiado)]
         if nuevos:
             with self._aviso:
                 self._pendientes = compactar(self._pendientes + nuevos)
