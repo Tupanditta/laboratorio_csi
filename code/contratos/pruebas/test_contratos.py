@@ -2,7 +2,17 @@ import pytest
 from pydantic import ValidationError
 
 from contratos import temas
-from contratos.mensajes import EstadoSensor, EventoMovimiento, LecturaSensor, SaludModulo
+from contratos.mensajes import (
+    ConfigAlgoritmo,
+    EstadoCaptura,
+    EstadoSensor,
+    EventoMovimiento,
+    IniciarSesion,
+    LecturaSensor,
+    SaludModulo,
+    TrazaAlgoritmo,
+    orden_captura,
+)
 
 UUID = "6f0d6c1e-3b0a-4a57-9d6e-1f2a3b4c5d6e"
 VALIDOS = [
@@ -55,7 +65,54 @@ def test_exige_el_instante(modelo, datos):
         modelo.model_validate({k: v for k, v in datos.items() if k != "instante"})
 
 
+PASOS = [{"nombre": "variacion", "valor": [0.1, None]}, {"nombre": "resumen", "valor": 0.1}]
+TRAZA = {"version": "1", "instante": 1, "pasos": PASOS, "conclusion": "movimiento"}
+
+
+def test_traza_y_configuracion_de_un_algoritmo():
+    traza = TrazaAlgoritmo.model_validate(TRAZA)
+    assert TrazaAlgoritmo.model_validate_json(traza.model_dump_json()) == traza
+    config = {"version": "1", "parametros": {"umbral": 0.5, "filtro": True}, "pasos": []}
+    assert ConfigAlgoritmo.model_validate(config).parametros == config["parametros"]
+    for malo in ("NaN", "Infinity"):  # SQLite no los admite como JSON.
+        with pytest.raises(ValidationError):
+            TrazaAlgoritmo.model_validate_json(traza.model_dump_json().replace("0.1", malo))
+
+
+SENSOR = {"sensor_id": "c6-1", "habitacion": None, "antena": "externa", "modo": "router"}
+INICIAR = {
+    "accion": "iniciar", "orden_id": UUID, "nombre": "Prueba",
+    "etiquetas": [{"nombre": "vacía", "tipo": "situacion"}], "sensores": [SENSOR],
+}  # fmt: skip
+
+
+def test_ordenes_de_captura():
+    orden = orden_captura.validate_python(INICIAR)
+    assert isinstance(orden, IniciarSesion)
+    assert orden_captura.validate_json(orden.model_dump_json()) == orden
+    assert EstadoCaptura.model_validate_json(EstadoCaptura().model_dump_json()).sesion_id is None
+
+
+@pytest.mark.parametrize(
+    "cambio",
+    [
+        {"accion": "otra"},
+        {"accion": "detener"},  # Le falta la sesión.
+        {"sensores": []},
+        {"sensores": [SENSOR | {"distancia_m": 0}]},
+        {"sensores": [SENSOR | {"sensor_id": "a/b"}]},
+        {"nombre": "a" * 81},
+    ],
+)
+def test_ordenes_invalidas(cambio):
+    with pytest.raises(ValidationError):
+        orden_captura.validate_python(INICIAR | cambio)
+
+
 def test_temas():
+    assert temas.csi_sensor("c6-3") == "lab/v1/sensor/c6-3/csi"
+    assert temas.config_algoritmo("espectre", "c6-1") == "lab/v1/algoritmo/espectre/config/c6-1"
+    assert temas.traza_algoritmo("espectre", "c6-1") == "lab/v1/algoritmo/espectre/traza/c6-1"
     assert temas.de_placa("sim-1", temas.MOTION) == "lab/sensores/sim-1/binary_sensor/motion/state"
     assert temas.estado_sensor("c6-1") == "lab/v1/sensor/c6-1/estado"
     assert temas.lectura_sensor("c6-1") == "lab/v1/sensor/c6-1/lectura"

@@ -1,0 +1,167 @@
+"""Grabar con todo en marcha: simulador → broker → ingesta y captura → captura.db (CU-08)."""
+
+import json
+import os
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+import pytest
+
+from contratos import temas
+from contratos.csi import decodificar
+from contratos.mensajes import EstadoCaptura, RespuestaCaptura
+
+pytestmark = pytest.mark.integracion
+CODE = Path(__file__).resolve().parents[1]
+SENSORES = ("sim-1", "sim-lab")
+
+
+def esperar(condicion, segundos=15):
+    limite = time.monotonic() + segundos
+    while not (valor := condicion()):
+        assert time.monotonic() < limite, "No ha ocurrido a tiempo"
+        time.sleep(0.05)
+    return valor
+
+
+class Laboratorio:
+    def __init__(self, broker, panel, datos):
+        _, _, puerto, claves = broker
+        self.datos, self.panel, self.procesos = datos, panel, []
+        self.entorno = os.environ | {
+            "LAB_MQTT_HOST": "127.0.0.1", "LAB_MQTT_PUERTO": str(puerto),
+            "LAB_DIR_DATOS": str(datos),
+        }  # fmt: skip
+        self.entorno |= {f"LAB_MQTT_CLAVE_{m.upper()}": clave for m, clave in claves.items()}
+
+    def lanzar(self, *orden):
+        with (self.datos / orden[0]).open("a") as salida:
+            proceso = subprocess.Popen(
+                [sys.executable, "-m", *orden], cwd=CODE, env=self.entorno,
+                stdout=salida, stderr=salida,
+            )  # fmt: skip
+        self.procesos.append(proceso)
+        if orden[0] != "simulador":
+            esperar(lambda: "Conectado al broker" in (self.datos / orden[0]).read_text())
+        return proceso
+
+    def simular(self, segundos, velocidad=20):
+        return self.lanzar(
+            "simulador", "movimiento", "--sensores", "1", "--laboratorio",
+            "--duracion", str(segundos), "--velocidad", str(velocidad),
+        )  # fmt: skip
+
+    def ordenar(self, accion, **datos):
+        self.panel.recibidos.clear()
+        orden = {"accion": accion, "orden_id": str(uuid.uuid4())} | datos
+        self.panel.mqtt.publish(temas.CAPTURA_ORDEN, json.dumps(orden), qos=1)
+        assert self.panel.esperar(temas.CAPTURA_RESPUESTA)
+        return RespuestaCaptura.model_validate_json(self.panel.valores(temas.CAPTURA_RESPUESTA)[0])
+
+    def iniciar(self):
+        """Repite la orden hasta que consten conectados los sensores."""
+        sensores = [
+            {"sensor_id": s, "habitacion": "Salón", "antena": "integrada", "modo": "router"}
+            for s in SENSORES
+        ]
+        situacion = {"nombre": "una persona andando", "tipo": "situacion"}
+        datos = {"nombre": "Prueba", "etiquetas": [situacion], "sensores": sensores}
+        return esperar(lambda: self.ordenar("iniciar", **datos).sesion_id)
+
+    def estado(self):
+        valores = self.panel.valores(temas.CAPTURA_ESTADO)
+        return EstadoCaptura.model_validate_json(valores[-1]) if valores else EstadoCaptura()
+
+    def consultar(self, base, sql):
+        db = sqlite3.connect(self.datos / base, timeout=5)
+        try:
+            return db.execute(sql).fetchall()
+        finally:
+            db.close()
+
+    def eventos(self):
+        """Cuántas evaluaciones tuvo cada evento. La hora real cambia; esto, no."""
+        return self.consultar(
+            "eventos.db",
+            """SELECT round(puntuacion_media, 6), round(puntuacion_max, 6), motivo_cierre
+               FROM evento_movimiento ORDER BY inicio""",
+        )
+
+
+@pytest.fixture
+def crear(broker, conectar, tmp_path):
+    creados = []
+
+    def _crear(nombre):
+        panel = conectar("panel")
+        panel.suscribir("lab/v1/captura/#")
+        (tmp_path / nombre).mkdir()
+        creados.append(Laboratorio(broker, panel, tmp_path / nombre))
+        return creados[-1]
+
+    yield _crear
+    for laboratorio in creados:
+        for proceso in laboratorio.procesos:
+            proceso.kill()
+            proceso.wait()
+
+
+def parar(proceso):
+    proceso.send_signal(signal.SIGTERM)
+    assert proceso.wait(15) == 0
+
+
+def test_grabar_no_pierde_datos_ni_cambia_los_eventos(crear):
+    """RNF-18 y RNF-27, y además sin `analisis` en marcha."""
+    sin = crear("sin")
+    ingesta = sin.lanzar("ingesta")
+    assert sin.simular(80).wait(30) == 0
+    esperar(lambda: sin.eventos() and None not in [m for *_, m in sin.eventos()])
+    parar(ingesta)
+
+    con = crear("con")
+    ingesta, captura = con.lanzar("ingesta"), con.lanzar("captura")
+    simulador = con.simular(80)
+    sesion = con.iniciar()
+    assert simulador.wait(30) == 0
+    time.sleep(0.5)
+    assert con.ordenar("detener", sesion_id=sesion).correcta
+    esperar(lambda: None not in [m for *_, m in con.eventos()])
+    parar(captura)
+    parar(ingesta)
+    assert con.eventos() == sin.eventos() != []
+
+    assert con.consultar("captura.db", "SELECT estado FROM sesion") == [("completa",)]
+    for tabla in ("lectura", "lote_csi"):
+        ((total, ultima),) = con.consultar(
+            "captura.db", f"SELECT count(*), max(secuencia) FROM {tabla}"
+        )
+        assert total == ultima + 1 > 200, tabla
+    filas = con.consultar("captura.db", "SELECT num_paquetes, datos FROM lote_csi")
+    assert all(len(decodificar(datos).paquetes) == cuantos for cuantos, datos in filas)
+
+
+def test_un_corte_brusco_conserva_lo_recibido(crear):
+    laboratorio = crear("corte")
+    ingesta, captura = laboratorio.lanzar("ingesta"), laboratorio.lanzar("captura")
+    simulador = laboratorio.simular(2000)
+    laboratorio.iniciar()
+    esperar(lambda: laboratorio.estado().csi.recibidos > 100)
+    recibidos = laboratorio.estado().csi.recibidos
+    captura.kill()
+    captura.wait()
+    (laboratorio.datos / "captura").unlink()
+    captura = laboratorio.lanzar("captura")
+    ((estado, fin),) = laboratorio.consultar("captura.db", "SELECT estado, fin FROM sesion")
+    ((guardados, ultimo),) = laboratorio.consultar(
+        "captura.db", "SELECT count(*), max(recibido_en) FROM lote_csi"
+    )
+    assert estado == "interrumpida" and guardados >= recibidos and fin >= ultimo
+    assert esperar(lambda: laboratorio.estado().aviso)
+    for proceso in (simulador, captura, ingesta):
+        parar(proceso)
