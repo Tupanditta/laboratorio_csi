@@ -19,6 +19,23 @@ mosquitto -c .local/broker/mosquitto.conf
 
 Escucha solo en este ordenador, en el puerto 1884. El primer paso crea `.env` con contraseñas aleatorias; Git lo ignora.
 
+## Simulador
+
+Con el broker en marcha, en otra terminal:
+
+```bash
+set -a; . ./.env; set +a                  # Carga las variables en esta terminal
+.venv/bin/python -m simulador movimiento  # Ctrl+C para parar
+.venv/bin/python -m simulador --help      # Escenarios y opciones
+```
+
+Para ver los mensajes que pasan por el broker, en una tercera terminal:
+
+```bash
+set -a; . ./.env; set +a
+mosquitto_sub -h "$LAB_MQTT_HOST" -p "$LAB_MQTT_PUERTO" -u ingesta -P "$LAB_MQTT_CLAVE_INGESTA" -t 'lab/#' -v
+```
+
 ## Pruebas y estilo
 
 ```bash
