@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$titulo — Ondas</title>
+<script src="/recursos/comun/tema.js"></script>
+<link rel="stylesheet" href="/recursos/comun/estilos.css">
+<link rel="icon" href="/recursos/comun/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/recursos/comun/icono-180.png">
+<link rel="manifest" href="/recursos/comun/manifest.webmanifest">
+<script type="module" src="/recursos/nucleo/arranque.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera">
+  <div class="cabecera-interior">
+    <a class="marca" href="/"><svg class="icono" aria-hidden="true"><use href="/recursos/comun/iconos.svg#marca"></use></svg><span>Ondas</span></a>
+    <nav class="menu" aria-label="Secciones">$menu</nav>
+    <button type="button" class="redondo" id="tema"></button>
+    <details class="cuenta">
+      <summary class="redondo" aria-label="Cuenta de $nombre">$inicial</summary>
+      <div class="desplegable">
+        <p><strong>$nombre</strong><br><span class="tenue">$papel_visible</span></p>
+        <button type="button" id="salir"><svg class="icono" aria-hidden="true"><use href="/recursos/comun/iconos.svg#salir"></use></svg>Cerrar sesión</button>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="contenido" tabindex="-1" data-seccion="$seccion" data-fallo="$fallo" data-papel="$papel"></main>
+<nav class="barra" aria-label="Secciones">$barra</nav>
+</body>
+</html>

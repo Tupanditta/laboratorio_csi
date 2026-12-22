@@ -74,6 +74,11 @@ class Archivo:
                 )
             )
 
+    def nombre(self, sesion_id: int) -> str | None:
+        with self._abrir() as db:
+            fila = db.execute("SELECT nombre FROM sesion WHERE id = ?", (sesion_id,)).fetchone()
+        return fila and fila[0]
+
     def sesion(self, sesion_id: int) -> dict | None:
         """La sesión con su configuración y cuántos datos tiene."""
         with self._abrir() as db:

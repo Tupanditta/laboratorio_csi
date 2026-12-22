@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from panel.acceso import AccesoNoDisponible, crear_acceso
 from panel.comun.seccion import Papel, Seccion
 from panel.config import Config
+from panel.nucleo import paginas
 from panel.nucleo.proteccion import Proteccion
 
 registro = logging.getLogger("panel")
@@ -91,5 +92,6 @@ def crear(
             registro.exception("La sección %s no se ha podido cargar", nombre)
             caidas.add(nombre)
 
+    app.include_router(paginas.crear_rutas({s.nombre: s.papel for s in cargadas}, caidas))
     app.add_middleware(Proteccion, acceso=acceso, origen=config.origen, caidas=caidas)
     return app

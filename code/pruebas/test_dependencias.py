@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from pruebas.dependencias import infracciones
+from pruebas.dependencias import infracciones, infracciones_paginas
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -41,3 +41,27 @@ def test_detecta_infracciones(tmp_path, archivo, codigo, permitido):
         (tmp_path / carpeta).mkdir(parents=True)
     (tmp_path / archivo).write_text(codigo, encoding="utf-8")
     assert (infracciones(tmp_path) == []) is permitido
+
+
+def test_las_paginas_reales_estan_aisladas():
+    assert infracciones_paginas(RAIZ) == []
+
+
+@pytest.mark.parametrize(
+    ("archivo", "codigo", "permitido"),
+    [
+        ("estado/vistas/a.js", 'import { h } from "../comun/dom.js";', True),
+        ("estado/vistas/a.js", 'import { b } from "./b.js";', True),
+        ("estado/vistas/a.js", 'import { b } from "../historico/b.js";', False),
+        ("estado/vistas/a.js", "await import(`../historico/${x}.js`);", False),
+        ("estado/vistas/a.js", 'import x from "https://ejemplo.com/x.js";', False),
+        ("comun/vistas/a.js", 'import { b } from "../estado/b.js";', False),
+        ("comun/vistas/a.js", 'import u from "./uplot/uPlot.js";', True),
+        ("nucleo/vistas/a.js", "await import(`../${seccion}/pagina.js`);", True),
+    ],
+)
+def test_detecta_infracciones_en_paginas(tmp_path, archivo, codigo, permitido):
+    ruta = tmp_path / "panel" / archivo
+    ruta.parent.mkdir(parents=True)
+    ruta.write_text(codigo, encoding="utf-8")
+    assert (infracciones_paginas(tmp_path) == []) is permitido

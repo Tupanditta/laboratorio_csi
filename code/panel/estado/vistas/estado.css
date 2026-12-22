@@ -1,0 +1,10 @@
+.habitaciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.habitaciones .tarjeta { display: grid; align-content: start; justify-items: start; gap: 10px; min-height: 116px; }
+.habitaciones h2 { font: 600 16px/22px "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; overflow-wrap: anywhere; }
+.habitaciones .tiempo { min-height: 16px; font-size: 12px; line-height: 16px; }
+@media (max-width: 379px) { .habitaciones .tarjeta { padding: 14px 10px; } }
+@media (min-width: 840px) {
+  .habitaciones { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .habitaciones .tarjeta { min-height: 128px; }
+  .habitaciones .tiempo { font-size: 14px; line-height: 20px; }
+}
