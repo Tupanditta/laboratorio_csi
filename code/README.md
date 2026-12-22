@@ -194,3 +194,7 @@ Solo para administradores. Consultarlas no necesita que `captura` esté en march
 | `POST /<id>/detener` | Terminar la grabación |
 | `PUT /<id>` | Corregir el nombre, las notas y las etiquetas |
 | `DELETE /<id>` | Eliminarla con todos sus datos |
+
+### Salud del sistema
+
+Solo para administradores: `GET /api/salud` dice si funcionan el broker, cada módulo y cada sensor, cuándo dieron señal por última vez y qué deja de funcionar si un módulo se cae. El simulador solo aparece mientras está en marcha.

@@ -98,7 +98,7 @@ class SinSesiones:
 
 def test_la_antena_y_la_habitacion_salen_de_la_configuracion():
     broker = Broker({"correcta": True, "sesion_id": 1})
-    casa = {"c6-1": SensorDeCasa("Mesa", "externa", "Salón")}
+    casa = {"c6-1": SensorDeCasa("Mesa", "externa", "Salón", "deteccion")}
     sesiones = Sesiones(SinSesiones(), broker.grabadora, lambda: casa)
     etiquetas = [{"nombre": "vacía", "tipo": "situacion"}]
     assert sesiones.iniciar("x", None, etiquetas, [SensorElegido("c6-1", "router", 2.5)]) == 1

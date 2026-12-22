@@ -51,6 +51,10 @@ class EventoMovimiento(Mensaje):
     puntuacion_max: Puntuacion | None = None
 
 
+# Más antiguo, el módulo se da por caído: quizá esté bloqueado (design.md, sección 4.3).
+SALUD_CADUCA_MS = 30_000
+
+
 class EstadoModulo(StrEnum):
     FUNCIONA = "funciona"
     CAIDO = "caido"

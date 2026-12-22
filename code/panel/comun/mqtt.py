@@ -2,6 +2,7 @@
 
 import logging
 import threading
+import time
 from collections.abc import Callable, Sequence
 
 import paho.mqtt.client as mqtt
@@ -21,14 +22,19 @@ class Conexion:
         seccion: str,
         suscripciones: Sequence[tuple[str, int]],
         al_recibir: Callable[[str, bytes, bool], None],
+        testamento: tuple[str, str] | None = None,
     ):
+        """`testamento`: tema y valor que publica el broker si el panel se corta de golpe."""
         self._seccion = seccion
         self._suscripciones = list(suscripciones)
         self._recibir = al_recibir
         self._conectada = threading.Event()
+        self._desde = 0
         self._fallos: set[str] = set()
         self._cliente = mqtt.Client(CallbackAPIVersion.VERSION2, client_id=f"panel-{seccion}")
         self._cliente.username_pw_set(ajustes.usuario, ajustes.clave)
+        if testamento is not None:
+            self._cliente.will_set(*testamento, qos=1, retain=True)
         self._cliente.reconnect_delay_set(1, 10)
         self._cliente.on_connect = self._al_conectar
         self._cliente.on_disconnect = self._al_desconectar
@@ -39,6 +45,11 @@ class Conexion:
     def conectada(self) -> bool:
         return self._conectada.is_set()
 
+    @property
+    def conectada_desde(self) -> int | None:
+        """En milisegundos UTC, o None si no hay broker."""
+        return self._desde if self.conectada else None
+
     def arrancar(self) -> None:
         self._cliente.loop_start()
 
@@ -46,15 +57,16 @@ class Conexion:
         self._cliente.disconnect()
         self._cliente.loop_stop()
 
-    def publicar(self, tema: str, valor: str) -> bool:
+    def publicar(self, tema: str, valor: str, retenido: bool = False) -> bool:
         """Falso si no hay broker: no se deja para después."""
-        return self.conectada and self._cliente.publish(tema, valor, qos=1).rc == 0
+        return self.conectada and self._cliente.publish(tema, valor, 1, retenido).rc == 0
 
     def _al_conectar(self, cliente, _datos, _marcas, motivo, _propiedades) -> None:
         if motivo.is_failure:
             registro.error("El broker rechaza a la sección %s: %s", self._seccion, motivo)
             return
         cliente.subscribe(self._suscripciones)
+        self._desde = time.time_ns() // 1_000_000
         self._conectada.set()
 
     def _al_desconectar(self, *_) -> None:
