@@ -20,6 +20,9 @@ CSI_BRUTO = "csi/bruto"  # Solo la placa de laboratorio (design.md, sección 4.2
 
 # --- Mensajes internos ---
 INTERNO = "lab/v1"
+CAPTURA_ORDEN = f"{INTERNO}/captura/orden"
+CAPTURA_RESPUESTA = f"{INTERNO}/captura/respuesta"
+CAPTURA_ESTADO = f"{INTERNO}/captura/estado"
 
 
 def de_placa(sensor_id: str, sufijo: str) -> str:
@@ -36,6 +39,23 @@ def lectura_sensor(sensor_id: str) -> str:
 
 def evento_sensor(sensor_id: str) -> str:
     return f"{INTERNO}/sensor/{_sensor_id.validate_python(sensor_id)}/evento"
+
+
+def csi_sensor(sensor_id: str) -> str:
+    return f"{INTERNO}/sensor/{_sensor_id.validate_python(sensor_id)}/csi"
+
+
+def config_algoritmo(algoritmo: str, sensor_id: str) -> str:
+    return _de_algoritmo(algoritmo, "config", sensor_id)
+
+
+def traza_algoritmo(algoritmo: str, sensor_id: str) -> str:
+    return _de_algoritmo(algoritmo, "traza", sensor_id)
+
+
+def _de_algoritmo(algoritmo: str, tipo: str, sensor_id: str) -> str:
+    nombre, sensor = _sensor_id.validate_python(algoritmo), _sensor_id.validate_python(sensor_id)
+    return f"{INTERNO}/algoritmo/{nombre}/{tipo}/{sensor}"
 
 
 def salud(modulo: str) -> str:

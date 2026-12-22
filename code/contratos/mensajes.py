@@ -5,10 +5,12 @@ cambiar de versión. Los instantes son milisegundos en UTC.
 """
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+from contratos.temas import SensorId
 
 Instante = Annotated[int, Field(ge=0, strict=True)]
 Puntuacion = Annotated[float, Field(ge=0, le=1, strict=True)]
@@ -60,3 +62,132 @@ class SaludModulo(Mensaje):
     estado: EstadoModulo
     version: Annotated[str, Field(min_length=1)]
     instante: Instante
+
+
+# --- Algoritmos ---
+
+Numero = Annotated[float, Field(allow_inf_nan=False)]
+Valor = bool | int | Numero | str | None
+Version = Annotated[str, Field(min_length=1, max_length=40)]
+
+
+class PasoAlgoritmo(Mensaje):
+    nombre: str
+    explicacion: str
+
+
+class ConfigAlgoritmo(Mensaje):
+    version: Version
+    parametros: dict[str, Valor]
+    pasos: tuple[PasoAlgoritmo, ...]
+
+
+class ValorPaso(Mensaje):
+    """Resultado intermedio: un valor, o uno por subportadora."""
+
+    nombre: str
+    valor: Valor | tuple[Numero | None, ...]
+
+
+class TrazaAlgoritmo(Mensaje):
+    version: Version
+    instante: Instante
+    pasos: tuple[ValorPaso, ...]
+    conclusion: Annotated[str, Field(min_length=1)]
+    desde: Instante | None = None  # Cuándo empezó a ser cierta la conclusión
+
+
+# --- Grabación de sesiones ---
+
+SesionId = Annotated[int, Field(ge=1, lt=2**63, strict=True)]
+NombreSesion = Annotated[str, Field(min_length=1, max_length=80)]
+Notas = Annotated[str, Field(max_length=2000)]
+
+
+class Antena(StrEnum):
+    INTEGRADA = "integrada"
+    EXTERNA = "externa"
+
+
+class Modo(StrEnum):
+    ROUTER = "router"
+    PLACA_PLACA = "placa_placa"
+
+
+class TipoEtiqueta(StrEnum):
+    SITUACION = "situacion"
+    CONFIGURACION = "configuracion"
+
+
+class Etiqueta(Mensaje):
+    nombre: Annotated[str, Field(min_length=1, max_length=60)]
+    tipo: TipoEtiqueta
+
+
+class SensorSesion(Mensaje):
+    sensor_id: SensorId
+    habitacion: str | None
+    antena: Antena
+    modo: Modo
+    distancia_m: Annotated[float, Field(gt=0, le=100)] | None = None
+
+
+class IniciarSesion(Mensaje):
+    accion: Literal["iniciar"] = "iniciar"
+    orden_id: UUID
+    nombre: NombreSesion
+    notas: Notas | None = None
+    etiquetas: Annotated[tuple[Etiqueta, ...], Field(max_length=20)]
+    sensores: Annotated[tuple[SensorSesion, ...], Field(min_length=1, max_length=20)]
+
+
+class DetenerSesion(Mensaje):
+    accion: Literal["detener"] = "detener"
+    orden_id: UUID
+    sesion_id: SesionId
+
+
+class CorregirSesion(Mensaje):
+    """Sustituye los datos descriptivos. Los grabados no se pueden cambiar (CU-09)."""
+
+    accion: Literal["corregir"] = "corregir"
+    orden_id: UUID
+    sesion_id: SesionId
+    nombre: NombreSesion
+    notas: Notas | None
+    etiquetas: Annotated[tuple[Etiqueta, ...], Field(max_length=20)]
+
+
+class EliminarSesion(Mensaje):
+    accion: Literal["eliminar"] = "eliminar"
+    orden_id: UUID
+    sesion_id: SesionId
+
+
+OrdenCaptura = IniciarSesion | DetenerSesion | CorregirSesion | EliminarSesion
+orden_captura: TypeAdapter[OrdenCaptura] = TypeAdapter(
+    Annotated[OrdenCaptura, Field(discriminator="accion")]
+)
+
+
+class RespuestaCaptura(Mensaje):
+    orden_id: UUID
+    correcta: Booleano
+    error: str | None = None
+    sesion_id: SesionId | None = None
+
+
+class Recuento(Mensaje):
+    recibidos: Annotated[int, Field(ge=0)] = 0
+    perdidos: Annotated[int, Field(ge=0)] = 0
+
+
+class EstadoCaptura(Mensaje):
+    """`sesion_id` nulo: no se está grabando. Los recuentos son de la sesión en curso."""
+
+    sesion_id: SesionId | None = None
+    inicio: Instante | None = None
+    lecturas: Recuento = Recuento()
+    csi: Recuento = Recuento()
+    resultados: Annotated[int, Field(ge=0)] = 0
+    aviso: str | None = None  # Por qué se interrumpió la última sesión

@@ -61,6 +61,15 @@ Guarda en `$LAB_DIR_DATOS/eventos.db`. Para ver los últimos eventos, con la ing
   "SELECT sensor_id, datetime(inicio/1000, 'unixepoch', 'localtime'), (fin-inicio)/1000.0, motivo_cierre FROM evento_movimiento ORDER BY inicio DESC LIMIT 10"
 ```
 
+## Captura
+
+```bash
+set -a; . ./.env; set +a
+.venv/bin/python -m captura   # Ctrl+C para parar
+```
+
+Reparte el CSI de la placa de laboratorio a los demás módulos y graba en `$LAB_DIR_DATOS/captura.db` las sesiones que se piden desde el panel. Si se para durante una grabación, conserva lo recibido y la marca como interrumpida.
+
 ## Panel
 
 De momento solo ofrece la API, sin páginas. Primero crea una cuenta; pide la contraseña sin mostrarla:
