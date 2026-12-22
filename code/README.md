@@ -83,3 +83,39 @@ curl -i http://127.0.0.1:8000/api/acceso/yo   # 401: hace falta iniciar sesión
 curl -i http://127.0.0.1:8000/api/acceso/entrar -H 'Origin: http://127.0.0.1:8000' \
   --json '{"nombre": "admin", "contrasena": "Clave-Falsa"}'
 ```
+
+### Habitaciones y sensores
+
+Las rutas están bajo `/api/configuracion` y solo las puede usar un administrador:
+
+| Petición | Para qué | Datos |
+|---|---|---|
+| `GET` | Ver habitaciones, sensores y no registrados (`null` si no se puede leer `eventos.db`) | |
+| `POST /habitaciones` | Crear una habitación | `nombre` |
+| `PATCH /habitaciones/<id>` | Cambiarla o desactivarla | `nombre`, `activa` |
+| `POST /sensores` | Registrar un sensor | `id`, `nombre`, `uso` (`deteccion` o `laboratorio`), `antena` (`integrada` o `externa`) |
+| `PATCH /sensores/<id>` | Cambiarlo o desactivarlo | `nombre`, `uso`, `antena`, `activo` |
+| `PUT /sensores/<id>/asignacion` | Ponerlo en una habitación | `habitacion_id`; `trasladar: true` si ya está en otra |
+
+Para probarlas con el panel en marcha, abre `.venv/bin/python` y pega esto:
+
+```python
+import getpass, httpx
+
+panel = httpx.Client(base_url="http://127.0.0.1:8000", headers={"Origin": "http://127.0.0.1:8000"})
+clave = getpass.getpass("Contraseña: ")
+```
+
+Escribe la contraseña y pega el resto. La cookie se copia a mano porque es solo para HTTPS:
+
+```python
+entrada = panel.post("/api/acceso/entrar", json={"nombre": "admin", "contrasena": clave})
+panel.headers["Cookie"] = "__Host-sesion=" + entrada.cookies["__Host-sesion"]
+panel.post("/api/configuracion/habitaciones", json={"nombre": "Salón"}).json()
+panel.post(
+    "/api/configuracion/sensores",
+    json={"id": "sim-1", "nombre": "Mesa", "uso": "deteccion", "antena": "integrada"},
+).json()
+panel.put("/api/configuracion/sensores/sim-1/asignacion", json={"habitacion_id": 1}).json()
+panel.get("/api/configuracion").json()
+```

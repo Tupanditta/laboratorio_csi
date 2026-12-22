@@ -1,13 +1,10 @@
 """Acceso a `acceso.db`. Todo el SQL de la sección está aquí (base_datos.md, sección 9)."""
 
-import os
 import sqlite3
-import threading
-from collections.abc import Iterator
-from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
+from panel.comun.base import BasePropia
 from panel.comun.seccion import Papel, Usuario
 
 # Cada elemento es una versión del esquema. Las ya publicadas no se modifican: se añade otra.
@@ -60,64 +57,9 @@ class Cuenta(NamedTuple):
     activa: bool
 
 
-class Almacen:
-    """Abre una conexión por operación: la usan varios hilos y también la línea de órdenes."""
-
+class Almacen(BasePropia):
     def __init__(self, ruta: Path, espera_ms: int = 5000):
-        self._ruta = ruta
-        self._espera_ms = espera_ms
-        self._preparada = False
-        self._cerrojo = threading.Lock()
-
-    @contextmanager
-    def _conexion(self, escribir: bool = False) -> Iterator[sqlite3.Connection]:
-        """Dentro de una transacción si se va a escribir: o se guarda todo o nada."""
-        try:
-            with self._cerrojo:
-                if not self._preparada:
-                    self._preparar()
-                    self._preparada = True
-            with closing(self._abrir()) as db:
-                if not escribir:
-                    yield db
-                    return
-                with _transaccion(db):
-                    yield db
-        except (sqlite3.Error, OSError) as error:
-            raise AccesoNoDisponible(str(error)) from error
-
-    def _abrir(self) -> sqlite3.Connection:
-        # `rw` no crea el archivo: si alguien lo borra con el panel en marcha, falla.
-        uri = f"{self._ruta.resolve().as_uri()}?mode=rw"
-        db = sqlite3.connect(uri, uri=True, isolation_level=None)
-        db.execute(f"PRAGMA busy_timeout = {int(self._espera_ms)}")
-        db.execute("PRAGMA foreign_keys = ON")
-        return db
-
-    def _preparar(self) -> None:
-        self._ruta.parent.mkdir(parents=True, exist_ok=True)
-        # Solo puede leerla el usuario que ejecuta el panel.
-        os.close(os.open(self._ruta, os.O_RDWR | os.O_CREAT, 0o600))
-        with closing(self._abrir()) as db:
-            db.execute("PRAGMA journal_mode = WAL")
-            version = _version(db)
-            if 0 < version < len(MIGRACIONES):
-                self._copiar(db, version)
-            with _transaccion(db):
-                # Se vuelve a leer: otro proceso puede haber migrado mientras tanto.
-                version = _version(db)
-                if version > len(MIGRACIONES):
-                    raise sqlite3.DatabaseError(f"la versión {version} es demasiado moderna")
-                for migracion in MIGRACIONES[version:]:
-                    for sentencia in migracion:
-                        db.execute(sentencia)
-                db.execute(f"PRAGMA user_version = {len(MIGRACIONES)}")
-
-    def _copiar(self, db: sqlite3.Connection, version: int) -> None:
-        copia = self._ruta.with_name(f"{self._ruta.name}-copia-v{version}")
-        os.close(os.open(copia, os.O_RDWR | os.O_CREAT, 0o600))
-        with closing(sqlite3.connect(copia)) as destino:
-            db.backup(destino)
+        super().__init__(ruta, MIGRACIONES, AccesoNoDisponible, espera_ms)
 
     # --- Cuentas ---
 
@@ -240,22 +182,6 @@ class Almacen:
             db.execute(
                 "DELETE FROM intento_fallido WHERE nombre = ? AND origen = ?", (nombre, origen)
             )
-
-
-@contextmanager
-def _transaccion(db: sqlite3.Connection) -> Iterator[None]:
-    db.execute("BEGIN IMMEDIATE")
-    try:
-        yield
-        db.execute("COMMIT")
-    except BaseException:
-        if db.in_transaction:
-            db.execute("ROLLBACK")
-        raise
-
-
-def _version(db: sqlite3.Connection) -> int:
-    return db.execute("PRAGMA user_version").fetchone()[0]
 
 
 def _cuenta(fila: tuple) -> Cuenta:
