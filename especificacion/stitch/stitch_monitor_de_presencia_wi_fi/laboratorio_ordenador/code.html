@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio — Ondas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#103566',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D6E3FF',
+        'light-on-primary-container': '#073060',
+        'light-secondary': '#805524',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEEE0',
+        'light-on-secondary-container': '#492900',
+        'light-tertiary': '#4B3000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDB',
+        'light-on-tertiary-container': '#442B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FE',
+        'light-on-background': '#1A1B1F',
+        'light-surface': '#FAF9FE',
+        'light-surface-dim': '#DAD9DE',
+        'light-surface-bright': '#FAF9FE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F8',
+        'light-surface-container': '#EEEDF2',
+        'light-surface-container-high': '#E8E7EC',
+        'light-surface-container-highest': '#E3E2E7',
+        'light-on-surface': '#1A1B1F',
+        'light-surface-variant': '#E0E2ED',
+        'light-on-surface-variant': '#43474F',
+        'light-outline': '#747780',
+        'light-outline-variant': '#C4C6D0',
+        'light-inverse-surface': '#2F3034',
+        'light-inverse-on-surface': '#F1F0F5',
+        'light-inverse-primary': '#AAC7FF',
+        'dark-primary': '#AAC7FF',
+        'dark-on-primary': '#073060',
+        'dark-primary-container': '#2C4C7E',
+        'dark-on-primary-container': '#ECF0FF',
+        'dark-secondary': '#F5BB81',
+        'dark-on-secondary': '#492900',
+        'dark-secondary-container': '#653E0E',
+        'dark-on-secondary-container': '#FFEEE0',
+        'dark-tertiary': '#F2BE71',
+        'dark-on-tertiary': '#442B00',
+        'dark-tertiary-container': '#694500',
+        'dark-on-tertiary-container': '#FFEEDB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121317',
+        'dark-on-background': '#E3E2E7',
+        'dark-surface': '#121317',
+        'dark-surface-dim': '#121317',
+        'dark-surface-bright': '#38393D',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1A1B1F',
+        'dark-surface-container': '#1E2023',
+        'dark-surface-container-high': '#292A2E',
+        'dark-surface-container-highest': '#333538',
+        'dark-on-surface': '#E3E2E7',
+        'dark-surface-variant': '#43474F',
+        'dark-on-surface-variant': '#C4C6D0',
+        'dark-outline': '#8D909A',
+        'dark-outline-variant': '#43474F',
+        'dark-inverse-surface': '#E3E2E7',
+        'dark-inverse-on-surface': '#2F3034',
+        'dark-inverse-primary': '#405F92',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-[1120px] mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">wifi_tethering</span>
+            </span>
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Ondas</span>
+          </div>
+
+          <!-- Navigation between sections -->
+          <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs">
+            <a href="../estado-actual/EstadoActual.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sensors</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Estado</span>
+            </a>
+            <a href="#historico" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Histórico</span>
+            </a>
+            <a href="#laboratorio" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">science</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Laboratorio</span>
+            </a>
+          </nav>
+
+          <!-- Discrete notices -->
+          <div class="flex items-center gap-gutter-sm">
+            <span data-component-id="badge-notice" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">science</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Experimental</span>
+            </span>
+
+            <span data-component-id="badge-notice" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">memory</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Sensor simulado</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm relative">
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cambiar entre modo claro y oscuro" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <!-- User menu trigger -->
+          <button id="user-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu-dropdown" aria-label="Menú de usuario" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-body text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span data-design-text-token="label-md">MR</span>
+          </button>
+
+          <!-- User menu dropdown -->
+          <div id="user-menu-dropdown" role="menu" aria-labelledby="user-menu-btn" hidden class="absolute right-0 top-12 z-30 w-52 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="px-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <p class="font-body text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Marta Ruiz</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Hogar principal</p>
+            </div>
+            <button id="logout-btn" type="button" role="menuitem" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">logout</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Cerrar sesión</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-[1120px] mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+      <!-- Intro + Top Controls Bar -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">
+            Laboratorio de señal
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Observa en tiempo real cómo el algoritmo transforma las variaciones de la señal Wi-Fi en una conclusión de movimiento.
+          </p>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-lg p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex flex-wrap items-end gap-gutter-lg">
+            <!-- Selector de sensor -->
+            <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-gutter-xs min-w-[220px]">
+              <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Selector de sensor</span>
+              <select id="sensor-select" class="w-full min-h-[40px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value="salon" selected data-design-text-token="body-md">Salón · Nodo A1</option>
+                <option value="dormitorio" data-design-text-token="body-md">Dormitorio · Nodo B2</option>
+                <option value="cocina" data-design-text-token="body-md">Cocina · Nodo C1</option>
+              </select>
+            </label>
+
+            <!-- Selector de algoritmo -->
+            <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-gutter-xs min-w-[220px]">
+              <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Selector de algoritmo</span>
+              <select id="algo-select" class="w-full min-h-[40px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value="movimiento-propio" selected data-design-text-token="body-md">Movimiento (propio)</option>
+                <option value="espectre" data-design-text-token="body-md">ESPectre</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <!-- Botón Pausar -->
+            <button id="pause-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[40px] rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+              <span id="pause-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">pause</span>
+              <span id="pause-label" data-design-text-token="label-lg">Pausar</span>
+            </button>
+
+            <!-- Botón Grabar sesión -->
+            <button id="record-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+              <span id="record-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">fiber_manual_record</span>
+              <span id="record-label" data-design-text-token="label-lg">Grabar sesión</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Four Sequential Stages -->
+      <section aria-label="Etapas del algoritmo" class="flex flex-col gap-gutter-xl">
+        <!-- Etapa 1: Lectura -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+                1. Lectura
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Mide en tiempo real la amplitud de varias subportadoras Wi-Fi superpuestas para observar cómo cambia el canal.
+              </p>
+            </div>
+            <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container">
+              <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Amplitud media:</span>
+              <span id="amp-readout" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">18.4 u.a.</span>
+            </div>
+          </header>
+
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-lg border border-light-outline-variant dark:border-dark-outline-variant">
+            <svg id="chart-lectura" viewBox="0 0 960 175" class="w-full h-44 overflow-visible" role="img" aria-label="Gráfica en vivo de la amplitud de varias subportadoras Wi-Fi">
+              <!-- Y-axis values -->
+              <text x="36" y="24" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">30</text>
+              <text x="36" y="84" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">15</text>
+              <text x="36" y="144" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">0</text>
+              <line x1="48" y1="20" x2="952" y2="20" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"></line>
+              <line x1="48" y1="80" x2="952" y2="80" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"></line>
+              <line x1="48" y1="140" x2="952" y2="140" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" opacity="0.7"></line>
+              <line x1="48" y1="20" x2="48" y2="140" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" opacity="0.7"></line>
+
+              <!-- Overlapping thin Wi-Fi subcarrier lines -->
+              <path id="sub-0" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="1.3" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" d="M48,74 L120,66 L195,82 L270,60 L345,70 L420,56 L495,78 L570,64 L645,52 L720,76 L795,62 L870,58 L952,68"></path>
+              <path id="sub-1" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="1.2" opacity="0.55" stroke-linecap="round" stroke-linejoin="round" d="M48,88 L120,80 L195,94 L270,74 L345,84 L420,68 L495,90 L570,78 L645,66 L720,86 L795,74 L870,70 L952,80"></path>
+              <path id="sub-2" fill="none" class="stroke-light-secondary dark:stroke-dark-secondary" stroke-width="1.25" opacity="0.75" stroke-linecap="round" stroke-linejoin="round" d="M48,62 L120,58 L195,70 L270,48 L345,60 L420,44 L495,66 L570,52 L645,42 L720,64 L795,50 L870,46 L952,56"></path>
+              <path id="sub-3" fill="none" class="stroke-light-on-surface-variant dark:stroke-dark-on-surface-variant" stroke-width="1.15" opacity="0.5" stroke-linecap="round" stroke-linejoin="round" d="M48,100 L120,94 L195,106 L270,88 L345,98 L420,82 L495,104 L570,92 L645,80 L720,100 L795,88 L870,84 L952,92"></path>
+              <path id="sub-4" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="1.15" opacity="0.38" stroke-linecap="round" stroke-linejoin="round" d="M48,50 L120,46 L195,58 L270,38 L345,48 L420,34 L495,54 L570,42 L645,32 L720,52 L795,40 L870,36 L952,46"></path>
+              <path id="sub-5" fill="none" class="stroke-light-secondary dark:stroke-dark-secondary" stroke-width="1.15" opacity="0.4" stroke-linecap="round" stroke-linejoin="round" d="M48,112 L120,108 L195,118 L270,102 L345,110 L420,96 L495,116 L570,104 L645,94 L720,112 L795,102 L870,98 L952,106"></path>
+
+              <!-- X-axis time labels -->
+              <text x="48" y="164" text-anchor="start" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">-30 s</text>
+              <text x="349" y="164" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">-20 s</text>
+              <text x="650" y="164" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">-10 s</text>
+              <text x="952" y="164" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">Ahora</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Etapa 2: Análisis -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+              2. Análisis
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Encadena cinco pasos de procesado sobre las subportadoras para aislar el ruido estático y resumir la variación.
+            </p>
+          </header>
+
+          <!-- 5 chained steps with sparklines -->
+          <div id="analisis-propio" class="grid grid-cols-5 gap-gutter-md">
+            <!-- Paso 1: Amplitud -->
+            <div class="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">1. Amplitud</span>
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">arrow_forward</span>
+              </div>
+              <svg viewBox="0 0 160 44" class="w-full h-11 overflow-visible" aria-hidden="true">
+                <path id="spark-0" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2,28 L24,22 L46,30 L68,18 L90,24 L112,14 L134,20 L158,16"></path>
+              </svg>
+              <span id="step-val-0" class="font-mono text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-sm">18.4 u.a.</span>
+            </div>
+
+            <!-- Paso 2: Normalización -->
+            <div class="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">2. Normalización</span>
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">arrow_forward</span>
+              </div>
+              <svg viewBox="0 0 160 44" class="w-full h-11 overflow-visible" aria-hidden="true">
+                <path id="spark-1" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2,26 L24,24 L46,28 L68,20 L90,22 L112,16 L134,18 L158,15"></path>
+              </svg>
+              <span id="step-val-1" class="font-mono text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-sm">0.64</span>
+            </div>
+
+            <!-- Paso 3: Filtro -->
+            <div class="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">3. Filtro</span>
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">arrow_forward</span>
+              </div>
+              <svg viewBox="0 0 160 44" class="w-full h-11 overflow-visible" aria-hidden="true">
+                <path id="spark-2" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2,30 L24,28 L46,26 L68,23 L90,21 L112,19 L134,17 L158,16"></path>
+              </svg>
+              <span id="step-val-2" class="font-mono text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-sm">0.58</span>
+            </div>
+
+            <!-- Paso 4: Variación -->
+            <div class="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">4. Variación</span>
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">arrow_forward</span>
+              </div>
+              <svg viewBox="0 0 160 44" class="w-full h-11 overflow-visible" aria-hidden="true">
+                <path id="spark-3" fill="none" class="stroke-light-secondary dark:stroke-dark-secondary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2,34 L24,30 L46,24 L68,16 L90,14 L112,18 L134,12 L158,14"></path>
+              </svg>
+              <span id="step-val-3" class="font-mono text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-sm">0.81</span>
+            </div>
+
+            <!-- Paso 5: Resumen -->
+            <div class="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">5. Resumen</span>
+              </div>
+              <svg viewBox="0 0 160 44" class="w-full h-11 overflow-visible" aria-hidden="true">
+                <path id="spark-4" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2,34 L24,31 L46,27 L68,22 L90,18 L112,16 L134,15 L158,14"></path>
+              </svg>
+              <span id="step-val-4" class="font-mono text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-sm">0.78</span>
+            </div>
+          </div>
+
+          <!-- Notice when ESPectre is selected -->
+          <div id="analisis-espectre" hidden class="flex items-center gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary" aria-hidden="true">developer_board</span>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">
+              Este análisis se hace dentro de la placa y no se puede ver.
+            </p>
+          </div>
+        </article>
+
+        <!-- Etapa 3: Decisión -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+                3. Decisión
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Compara el valor final normalizado frente al umbral fijo para determinar si existe actividad sostenida.
+              </p>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">
+                <span class="font-body text-label-sm" data-design-text-token="label-sm">Umbral:</span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.65</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container">
+                <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Valor final:</span>
+                <span id="final-readout" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">0.78</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-lg border border-light-outline-variant dark:border-dark-outline-variant">
+            <svg id="chart-decision" viewBox="0 0 960 175" class="w-full h-44 overflow-visible" role="img" aria-label="Gráfica del valor final con línea de umbral">
+              <!-- Y-axis values -->
+              <text x="36" y="24" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">1.0</text>
+              <text x="36" y="84" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">0.5</text>
+              <text x="36" y="144" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">0.0</text>
+              <line x1="48" y1="20" x2="952" y2="20" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"></line>
+              <line x1="48" y1="80" x2="952" y2="80" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"></line>
+              <line x1="48" y1="140" x2="952" y2="140" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" opacity="0.7"></line>
+              <line x1="48" y1="20" x2="48" y2="140" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" opacity="0.7"></line>
+
+              <path id="path-decision" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M48,118 L104,114 L160,108 L216,100 L272,90 L328,78 L384,66 L440,58 L496,52 L552,48 L608,44 L664,46 L720,50 L776,46 L832,42 L888,44 L952,45"></path>
+              <!-- Threshold line drawn on top -->
+              <line x1="48" y1="62" x2="952" y2="62" class="stroke-light-secondary dark:stroke-dark-secondary" stroke-width="2" stroke-dasharray="8 6"></line>
+              <text x="60" y="54" class="fill-light-secondary dark:fill-dark-secondary font-mono text-mono-sm">Umbral (0.65)</text>
+
+              <!-- X-axis time labels -->
+              <text x="48" y="164" text-anchor="start" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">-30 s</text>
+              <text x="349" y="164" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">-20 s</text>
+              <text x="650" y="164" text-anchor="middle" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">-10 s</text>
+              <text x="952" y="164" text-anchor="end" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono text-mono-sm">Ahora</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Etapa 4: Conclusión -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+              4. Conclusión
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Resume el estado resultante del sensor seleccionado tras superar o mantenerse por debajo del umbral.
+            </p>
+          </header>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-lg p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container">
+            <div class="flex items-center gap-gutter-md">
+              <span id="conclusion-badge" data-component-id="badge-status-movimiento" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                <span id="conclusion-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+                <span id="conclusion-text" class="font-body text-title-md" data-design-text-token="title-md">Movimiento</span>
+              </span>
+              <span id="conclusion-since" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-lg">
+                desde hace 18 s
+              </span>
+            </div>
+
+            <span id="sensor-summary" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">
+              Salón · Nodo A1 · Movimiento (propio)
+            </span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const userMenuBtn = document.getElementById('user-menu-btn');
+      const userMenuDropdown = document.getElementById('user-menu-dropdown');
+      const logoutBtn = document.getElementById('logout-btn');
+      const pauseBtn = document.getElementById('pause-btn');
+      const pauseIcon = document.getElementById('pause-icon');
+      const pauseLabel = document.getElementById('pause-label');
+      const recordBtn = document.getElementById('record-btn');
+      const recordIcon = document.getElementById('record-icon');
+      const recordLabel = document.getElementById('record-label');
+      const sensorSelect = document.getElementById('sensor-select');
+      const algoSelect = document.getElementById('algo-select');
+      const sensorSummary = document.getElementById('sensor-summary');
+      const analisisPropio = document.getElementById('analisis-propio');
+      const analisisEspectre = document.getElementById('analisis-espectre');
+
+      const ampReadout = document.getElementById('amp-readout');
+      const finalReadout = document.getElementById('final-readout');
+      const pathDecision = document.getElementById('path-decision');
+      const conclusionBadge = document.getElementById('conclusion-badge');
+      const conclusionIcon = document.getElementById('conclusion-icon');
+      const conclusionText = document.getElementById('conclusion-text');
+      const conclusionSince = document.getElementById('conclusion-since');
+
+      let isPaused = false;
+      let isRecording = false;
+      let tick = 0;
+
+      const subPaths = [0, 1, 2, 3, 4, 5].map(function (idx) {
+        return document.getElementById('sub-' + idx);
+      });
+      const subSeries = [
+        [74, 66, 82, 60, 70, 56, 78, 64, 52, 76, 62, 58, 68],
+        [88, 80, 94, 74, 84, 68, 90, 78, 66, 86, 74, 70, 80],
+        [62, 58, 70, 48, 60, 44, 66, 52, 42, 64, 50, 46, 56],
+        [100, 94, 106, 88, 98, 82, 104, 92, 80, 100, 88, 84, 92],
+        [50, 46, 58, 38, 48, 34, 54, 42, 32, 52, 40, 36, 46],
+        [112, 108, 118, 102, 110, 96, 116, 104, 94, 112, 102, 98, 106]
+      ];
+      const decisionData = [118, 114, 108, 100, 90, 78, 66, 58, 52, 48, 44, 46, 50, 46, 42, 44, 45];
+      const sparkSeries = [
+        [28, 22, 30, 18, 24, 14, 20, 16],
+        [26, 24, 28, 20, 22, 16, 18, 15],
+        [30, 28, 26, 23, 21, 19, 17, 16],
+        [34, 30, 24, 16, 14, 18, 12, 14],
+        [34, 31, 27, 22, 18, 16, 15, 14]
+      ];
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          root.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        } else {
+          root.classList.remove('dark');
+          themeIcon.textContent = 'dark_mode';
+        }
+      }
+
+      try {
+        const saved = localStorage.getItem('ondas-theme');
+        if (saved === 'dark' || saved === 'light') applyTheme(saved);
+      } catch (e) {}
+
+      themeToggle.addEventListener('click', function () {
+        const next = root.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('ondas-theme', next); } catch (e) {}
+      });
+
+      userMenuBtn.addEventListener('click', function () {
+        const isOpen = !userMenuDropdown.hasAttribute('hidden');
+        if (isOpen) {
+          userMenuDropdown.setAttribute('hidden', '');
+          userMenuBtn.setAttribute('aria-expanded', 'false');
+        } else {
+          userMenuDropdown.removeAttribute('hidden');
+          userMenuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.addEventListener('click', function (ev) {
+        if (!userMenuBtn.contains(ev.target) && !userMenuDropdown.contains(ev.target)) {
+          userMenuDropdown.setAttribute('hidden', '');
+          userMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      logoutBtn.addEventListener('click', function () {
+        userMenuDropdown.setAttribute('hidden', '');
+        userMenuBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      pauseBtn.addEventListener('click', function () {
+        isPaused = !isPaused;
+        pauseIcon.textContent = isPaused ? 'play_arrow' : 'pause';
+        pauseLabel.textContent = isPaused ? 'Reanudar' : 'Pausar';
+      });
+
+      recordBtn.addEventListener('click', function () {
+        isRecording = !isRecording;
+        recordIcon.textContent = isRecording ? 'stop' : 'fiber_manual_record';
+        recordLabel.textContent = isRecording ? 'Detener grabación' : 'Grabar sesión';
+      });
+
+      function updateAlgorithmView() {
+        const isEspectre = algoSelect.value === 'espectre';
+        if (isEspectre) {
+          analisisPropio.setAttribute('hidden', '');
+          analisisEspectre.removeAttribute('hidden');
+        } else {
+          analisisEspectre.setAttribute('hidden', '');
+          analisisPropio.removeAttribute('hidden');
+        }
+        const sensorText = sensorSelect.options[sensorSelect.selectedIndex].text;
+        const algoText = algoSelect.options[algoSelect.selectedIndex].text;
+        sensorSummary.textContent = sensorText + ' · ' + algoText;
+      }
+
+      sensorSelect.addEventListener('change', updateAlgorithmView);
+      algoSelect.addEventListener('change', updateAlgorithmView);
+
+      function toPath(arr, xStart, xEnd) {
+        const step = (xEnd - xStart) / (arr.length - 1);
+        return arr.map(function (y, i) {
+          return (i === 0 ? 'M' : 'L') + Math.round(xStart + i * step) + ',' + Math.round(y);
+        }).join(' ');
+      }
+
+      setInterval(function () {
+        if (isPaused) return;
+        tick += 1;
+
+        const isQuietSensor = sensorSelect.value === 'dormitorio';
+        const ampScale = isQuietSensor ? 5 : 16;
+
+        subSeries.forEach(function (arr, idx) {
+          const offset = 46 + idx * 11;
+          const nextY = Math.max(26, Math.min(134, offset + Math.sin(tick * 0.6 + idx * 0.9) * ampScale + Math.cos(tick * 1.1 - idx) * 4));
+          arr.shift();
+          arr.push(nextY);
+          if (subPaths[idx]) subPaths[idx].setAttribute('d', toPath(arr, 48, 952));
+        });
+
+        const avgAmp = (isQuietSensor ? 12.1 : 18.4) + Math.sin(tick * 0.45) * 1.4;
+        ampReadout.textContent = avgAmp.toFixed(1) + ' u.a.';
+
+        const score = isQuietSensor
+          ? Math.max(0.18, Math.min(0.45, 0.28 + Math.sin(tick * 0.3) * 0.08))
+          : Math.max(0.58, Math.min(0.92, 0.78 + Math.sin(tick * 0.35) * 0.11));
+
+        const decY = 140 - score * 120;
+        decisionData.shift();
+        decisionData.push(decY);
+        pathDecision.setAttribute('d', toPath(decisionData, 48, 952));
+        finalReadout.textContent = score.toFixed(2);
+
+        const stepValues = [
+          avgAmp.toFixed(1) + ' u.a.',
+          (score * 0.82).toFixed(2),
+          (score * 0.74).toFixed(2),
+          (score * 1.04).toFixed(2),
+          score.toFixed(2)
+        ];
+
+        sparkSeries.forEach(function (arr, idx) {
+          const nextSparkY = Math.max(6, Math.min(38, 38 - score * 28 + Math.sin(tick * 0.5 + idx) * 4));
+          arr.shift();
+          arr.push(nextSparkY);
+          const sparkEl = document.getElementById('spark-' + idx);
+          const valEl = document.getElementById('step-val-' + idx);
+          if (sparkEl) sparkEl.setAttribute('d', toPath(arr, 2, 158));
+          if (valEl) valEl.textContent = stepValues[idx];
+        });
+
+        const moving = score >= 0.65;
+        if (moving) {
+          conclusionIcon.textContent = 'sensors';
+          conclusionText.textContent = 'Movimiento';
+          conclusionSince.textContent = 'desde hace ' + (18 + (tick % 40)) + ' s';
+          conclusionBadge.className = 'inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container';
+        } else {
+          conclusionIcon.textContent = 'bedtime';
+          conclusionText.textContent = 'Sin movimiento';
+          conclusionSince.textContent = 'desde hace 1 h';
+          conclusionBadge.className = 'inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        }
+      }, 900);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estado actual — Ondas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#103566',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D6E3FF',
+        'light-on-primary-container': '#073060',
+        'light-secondary': '#805524',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEEE0',
+        'light-on-secondary-container': '#492900',
+        'light-tertiary': '#4B3000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDB',
+        'light-on-tertiary-container': '#442B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FE',
+        'light-on-background': '#1A1B1F',
+        'light-surface': '#FAF9FE',
+        'light-surface-dim': '#DAD9DE',
+        'light-surface-bright': '#FAF9FE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F8',
+        'light-surface-container': '#EEEDF2',
+        'light-surface-container-high': '#E8E7EC',
+        'light-surface-container-highest': '#E3E2E7',
+        'light-on-surface': '#1A1B1F',
+        'light-surface-variant': '#E0E2ED',
+        'light-on-surface-variant': '#43474F',
+        'light-outline': '#747780',
+        'light-outline-variant': '#C4C6D0',
+        'light-inverse-surface': '#2F3034',
+        'light-inverse-on-surface': '#F1F0F5',
+        'light-inverse-primary': '#AAC7FF',
+        'dark-primary': '#AAC7FF',
+        'dark-on-primary': '#073060',
+        'dark-primary-container': '#2C4C7E',
+        'dark-on-primary-container': '#ECF0FF',
+        'dark-secondary': '#F5BB81',
+        'dark-on-secondary': '#492900',
+        'dark-secondary-container': '#653E0E',
+        'dark-on-secondary-container': '#FFEEE0',
+        'dark-tertiary': '#F2BE71',
+        'dark-on-tertiary': '#442B00',
+        'dark-tertiary-container': '#694500',
+        'dark-on-tertiary-container': '#FFEEDB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121317',
+        'dark-on-background': '#E3E2E7',
+        'dark-surface': '#121317',
+        'dark-surface-dim': '#121317',
+        'dark-surface-bright': '#38393D',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1A1B1F',
+        'dark-surface-container': '#1E2023',
+        'dark-surface-container-high': '#292A2E',
+        'dark-surface-container-highest': '#333538',
+        'dark-on-surface': '#E3E2E7',
+        'dark-surface-variant': '#43474F',
+        'dark-on-surface-variant': '#C4C6D0',
+        'dark-outline': '#8D909A',
+        'dark-outline-variant': '#43474F',
+        'dark-inverse-surface': '#E3E2E7',
+        'dark-inverse-on-surface': '#2F3034',
+        'dark-inverse-primary': '#405F92',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 flex items-center justify-between px-page-margin py-gutter-md bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">wifi_tethering</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Ondas</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm relative">
+        <!-- Theme toggle -->
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cambiar entre modo claro y oscuro" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- User menu trigger -->
+        <button id="user-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu-dropdown" aria-label="Menú de usuario" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-body text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+          <span data-design-text-token="label-md">MR</span>
+        </button>
+
+        <!-- User menu dropdown -->
+        <div id="user-menu-dropdown" role="menu" aria-labelledby="user-menu-btn" hidden class="absolute right-0 top-11 z-30 w-52 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <p class="font-body text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Marta Ruiz</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Hogar principal</p>
+          </div>
+          <button id="logout-btn" type="button" role="menuitem" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">logout</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-xl pb-24 flex flex-col gap-gutter-xl">
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Estado actual
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Lectura Wi-Fi por habitación, sin cámaras.
+        </p>
+      </section>
+
+      <!-- Room Grid (2 columns) -->
+      <section aria-label="Habitaciones" class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <!-- Salón: Movimiento -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Salón</h2>
+          </header>
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <span data-component-id="badge-status-movimiento" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">sensors</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Movimiento</span>
+            </span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              desde hace 2 min
+            </p>
+          </div>
+        </article>
+
+        <!-- Dormitorio: Sin movimiento -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Dormitorio</h2>
+          </header>
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <span data-component-id="badge-status-sin-movimiento" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">bedtime</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Sin movimiento</span>
+            </span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              desde hace 1 h
+            </p>
+          </div>
+        </article>
+
+        <!-- Cocina: Movimiento -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Cocina</h2>
+          </header>
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <span data-component-id="badge-status-movimiento" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">sensors</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Movimiento</span>
+            </span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              desde hace 5 min
+            </p>
+          </div>
+        </article>
+
+        <!-- Estudio: Calibrando -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Estudio</h2>
+          </header>
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <span data-component-id="badge-status-calibrando" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Calibrando</span>
+            </span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              desde hace 3 min
+            </p>
+          </div>
+        </article>
+
+        <!-- Pasillo: Sin movimiento -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Pasillo</h2>
+          </header>
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <span data-component-id="badge-status-sin-movimiento" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">bedtime</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Sin movimiento</span>
+            </span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              desde hace 28 min
+            </p>
+          </div>
+        </article>
+
+        <!-- Terraza: Sin datos -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Terraza</h2>
+          </header>
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <span data-component-id="badge-status-sin-datos" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_wifi_off</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Sin datos</span>
+            </span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              desde hace 14 min
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Subtle session feedback toast -->
+      <div id="session-notice" role="status" hidden class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">info</span>
+        <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Sesión cerrada correctamente.</span>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Navegación principal" class="sticky bottom-0 z-20 grid grid-cols-2 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-sm">
+      <a href="#estado" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-primary dark:text-dark-primary">
+        <span class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">sensors</span>
+        </span>
+        <span class="font-body text-label-md" data-design-text-token="label-md">Estado</span>
+      </a>
+
+      <a href="#historico" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+        </span>
+        <span class="font-body text-label-md" data-design-text-token="label-md">Histórico</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const userMenuBtn = document.getElementById('user-menu-btn');
+      const userMenuDropdown = document.getElementById('user-menu-dropdown');
+      const logoutBtn = document.getElementById('logout-btn');
+      const sessionNotice = document.getElementById('session-notice');
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          root.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        } else {
+          root.classList.remove('dark');
+          themeIcon.textContent = 'dark_mode';
+        }
+      }
+
+      try {
+        const saved = localStorage.getItem('ondas-theme');
+        if (saved === 'dark' || saved === 'light') applyTheme(saved);
+      } catch (e) {}
+
+      themeToggle.addEventListener('click', function () {
+        const next = root.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('ondas-theme', next); } catch (e) {}
+      });
+
+      userMenuBtn.addEventListener('click', function () {
+        const isOpen = !userMenuDropdown.hasAttribute('hidden');
+        if (isOpen) {
+          userMenuDropdown.setAttribute('hidden', '');
+          userMenuBtn.setAttribute('aria-expanded', 'false');
+        } else {
+          userMenuDropdown.removeAttribute('hidden');
+          userMenuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.addEventListener('click', function (ev) {
+        if (!userMenuBtn.contains(ev.target) && !userMenuDropdown.contains(ev.target)) {
+          userMenuDropdown.setAttribute('hidden', '');
+          userMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      logoutBtn.addEventListener('click', function () {
+        userMenuDropdown.setAttribute('hidden', '');
+        userMenuBtn.setAttribute('aria-expanded', 'false');
+        sessionNotice.removeAttribute('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>
