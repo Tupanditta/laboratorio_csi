@@ -214,8 +214,9 @@ def test_poco_espacio_interrumpe_la_sesion(banco, monkeypatch):
     banco.arrancar()
     banco.iniciar()
     banco.libre = 0.05
-    esperar(lambda: banco.estado().sesion_id is None)
-    assert "«Prueba»" in banco.estado().aviso and "disco" in banco.estado().aviso
+    aviso = esperar(lambda: banco.estado().aviso)
+    assert "«Prueba»" in aviso and "disco" in aviso
+    assert banco.estado().sesion_id is None
     assert banco.consultar("SELECT estado FROM sesion") == [("interrumpida",)]
 
 

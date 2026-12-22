@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from contratos.csi import Lote
 from contratos.mensajes import ConfigAlgoritmo, EstadoSensor, LecturaSensor, TrazaAlgoritmo
+from panel.comun.csi import describir_paquete
 from panel.laboratorio.datos import Mensaje
 
 RECORDADOS = 120  # Unos 10 s de un sensor con lecturas, CSI y un algoritmo
@@ -31,21 +32,13 @@ class _Sensor:
     datos: deque[tuple[int, str, dict]] = field(default_factory=lambda: deque(maxlen=RECORDADOS))
 
 
-def _con_signo(csi: bytes) -> list[int]:
-    return [b - 256 if b > 127 else b for b in csi]
-
-
 def _describir_lote(lote: Lote, ahora: int) -> dict:
     """El lote con la señal de su último paquete, tal como llega: sin calcular nada."""
-    ultimo = lote.paquetes[-1]
     return {
         "secuencia": lote.secuencia,
         "instante": ahora,
         "paquetes": len(lote.paquetes),
-        "rssi": ultimo.rssi,
-        "imaginaria": _con_signo(ultimo.csi[::2]),
-        "real": _con_signo(ultimo.csi[1::2]),
-    }
+    } | describir_paquete(lote.paquetes[-1])
 
 
 class Vivo:
