@@ -1,5 +1,5 @@
 # Permisos por usuario (design.md, sección 4.5). Lo que no aparece, se deniega.
-# Los usuarios de analisis y alertas se añaden con sus versiones.
+# El usuario de alertas se añade con su versión.
 
 # --- Placas ---
 user c6-1
@@ -32,6 +32,11 @@ topic write lab/v1/sensor/+/csi
 topic write lab/v1/captura/respuesta
 topic write lab/v1/captura/estado
 topic write lab/v1/salud/captura
+
+user analisis
+topic read lab/v1/sensor/#
+topic write lab/v1/algoritmo/#
+topic write lab/v1/salud/analisis
 
 user panel
 topic read lab/v1/#

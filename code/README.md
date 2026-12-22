@@ -70,6 +70,22 @@ set -a; . ./.env; set +a
 
 Reparte el CSI de la placa de laboratorio a los demás módulos y graba en `$LAB_DIR_DATOS/captura.db` las sesiones que se piden desde el panel. Si se para durante una grabación, conserva lo recibido y la marca como interrumpida.
 
+## Análisis
+
+```bash
+set -a; . ./.env; set +a
+.venv/bin/python -m analisis   # Ctrl+C para parar
+```
+
+Calcula si hay movimiento a partir del CSI que reparte `captura` y publica cada paso del cálculo. Es experimental: no crea eventos.
+
+Para repetir el cálculo sobre una sesión grabada, con el mismo código. Con una sesión de «habitación vacía» sirve para elegir `LAB_MOVIMIENTO_UMBRAL`:
+
+```bash
+.venv/bin/python -m analisis.sesion 1                # Número de la sesión
+.venv/bin/python -m analisis.sesion 1 --umbral 0.08  # Probar otro umbral
+```
+
 ## Panel
 
 De momento solo ofrece la API, sin páginas. Primero crea una cuenta; pide la contraseña sin mostrarla:
