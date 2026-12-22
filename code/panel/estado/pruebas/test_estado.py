@@ -3,9 +3,10 @@ import json
 
 import pytest
 
+from panel.comun.eventos import CADUCA_CALIBRANDO_MS, CADUCA_MS, Valor
 from panel.estado import rutas
 from panel.estado.datos import DatosNoDisponibles, Habitacion, SensorAsignado, Situacion
-from panel.estado.logica import CADUCA_CALIBRANDO_MS, CADUCA_MS, Estado, Valor
+from panel.estado.logica import Estado
 from panel.estado.rutas import transmitir
 
 AHORA = 1_000_000
