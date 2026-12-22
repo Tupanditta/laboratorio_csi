@@ -117,6 +117,7 @@ def test_sin_sesion_no_se_obtiene_nada(config):
         for metodo in ruta.methods
     ]
     assert ("GET", "/api/reservada/dato") in registradas
+    assert ("POST", "/api/configuracion/habitaciones") in registradas
     rutas += [ruta for ruta in registradas if ruta != ("POST", "/api/acceso/entrar")]
     for metodo, ruta in rutas:
         for cabeceras in ({}, {"Cookie": f"{COOKIE}=inventado"}):
@@ -139,6 +140,29 @@ def test_papeles(config):
     assert cliente.get("/api/reservada/dato").status_code == 403
     entrar(cliente, "admin")
     assert cliente.get("/api/reservada/dato").status_code == 200
+
+
+def test_la_configuracion_es_solo_del_administrador(config):
+    cliente = navegador(crear(config))
+    nueva = {"nombre": "Salón"}
+    entrar(cliente, "residente")
+    assert cliente.get("/api/configuracion").status_code == 403
+    assert cliente.post("/api/configuracion/habitaciones", json=nueva).status_code == 403
+    entrar(cliente, "admin")
+    assert cliente.get("/api/configuracion").json()["habitaciones"] == []
+    assert cliente.post("/api/configuracion/habitaciones", json=nueva).status_code == 201
+
+
+def test_sin_casa_db_se_puede_entrar_y_se_recupera(config):
+    ruta = config.datos / "casa.db"
+    ruta.mkdir()  # Impide abrirla.
+    cliente = navegador(crear(config))
+    assert entrar(cliente).status_code == 200
+    respuesta = cliente.get("/api/configuracion")
+    assert respuesta.status_code == 503
+    assert respuesta.json() == {"detail": "No disponible", "seccion": "configuracion"}
+    ruta.rmdir()
+    assert cliente.get("/api/configuracion").status_code == 200
 
 
 def test_un_error_no_afecta_a_las_demas_secciones(config):

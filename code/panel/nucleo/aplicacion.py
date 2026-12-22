@@ -1,5 +1,6 @@
 """Construye la aplicación web a partir de las secciones."""
 
+import importlib
 import logging
 from collections.abc import Callable, Mapping
 
@@ -14,9 +15,16 @@ from panel.nucleo.proteccion import Proteccion
 
 registro = logging.getLogger("panel")
 
-# Secciones además de `acceso`, que es la única imprescindible. Para añadir una:
-# "estado": lambda config: importlib.import_module("panel.estado").crear(config)
-SECCIONES: Mapping[str, Callable[[Config], Seccion]] = {}
+
+def _cargar(nombre: str) -> Callable[[Config], Seccion]:
+    # Se importa al crear la aplicación: si una sección falla, las demás arrancan.
+    return lambda config: importlib.import_module(f"panel.{nombre}").crear(config)
+
+
+# Secciones además de `acceso`, que es la única imprescindible.
+SECCIONES: Mapping[str, Callable[[Config], Seccion]] = {
+    nombre: _cargar(nombre) for nombre in ("configuracion",)
+}
 
 
 def _exigir(papel: Papel):
