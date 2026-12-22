@@ -146,6 +146,17 @@ panel.put("/api/configuracion/sensores/sim-1/asignacion", json={"habitacion_id":
 panel.get("/api/configuracion").json()
 ```
 
+### Estado de la casa
+
+La puede ver cualquier usuario:
+
+| Petición | Para qué |
+|---|---|
+| `GET /api/estado` | Cada habitación con sensor: `movimiento`, `sin_movimiento`, `calibrando` o `sin_datos`, y desde cuándo |
+| `GET /api/estado/vivo` | Lo mismo en un flujo continuo, cada vez que cambia |
+
+Si `ingesta` se para, las habitaciones pasan a `sin_datos` a los 15 s: lo último guardado ya no es de fiar.
+
 ### Laboratorio en directo
 
 Solo para administradores:
