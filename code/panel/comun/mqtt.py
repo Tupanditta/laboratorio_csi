@@ -46,6 +46,10 @@ class Conexion:
         self._cliente.disconnect()
         self._cliente.loop_stop()
 
+    def publicar(self, tema: str, valor: str) -> bool:
+        """Falso si no hay broker: no se deja para después."""
+        return self.conectada and self._cliente.publish(tema, valor, qos=1).rc == 0
+
     def _al_conectar(self, cliente, _datos, _marcas, motivo, _propiedades) -> None:
         if motivo.is_failure:
             registro.error("El broker rechaza a la sección %s: %s", self._seccion, motivo)

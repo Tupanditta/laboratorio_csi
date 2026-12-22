@@ -154,3 +154,20 @@ Solo para administradores:
 |---|---|
 | `GET /api/laboratorio` | Sensores conocidos, su estado y sus algoritmos |
 | `GET /api/laboratorio/<sensor>/vivo` | Flujo continuo (*Server-Sent Events*) con lecturas, CSI y pasos de cada algoritmo |
+
+### Sesiones
+
+Solo para administradores. Consultarlas no necesita que `captura` esté en marcha; el resto sí. Las rutas están bajo `/api/sesiones`:
+
+| Petición | Para qué |
+|---|---|
+| `GET` | Sesiones y estado de la grabación. `?etiqueta=1&etiqueta=2` deja solo las que tienen ambas |
+| `GET /etiquetas` | Etiquetas que ya existen |
+| `GET /<id>` | Configuración y recuento de datos recibidos y perdidos |
+| `GET /<id>/linea?sensor=<sensor>` | Lecturas y resultados en orden. `desde` y `hasta` eligen un tramo |
+| `GET /<id>/instante?sensor=<sensor>&instante=<ms>` | Todos los valores de un momento |
+| `GET /comparar?a=<id>&b=<id>` | Diferencias entre dos sesiones |
+| `POST` | Empezar a grabar |
+| `POST /<id>/detener` | Terminar la grabación |
+| `PUT /<id>` | Corregir el nombre, las notas y las etiquetas |
+| `DELETE /<id>` | Eliminarla con todos sus datos |
