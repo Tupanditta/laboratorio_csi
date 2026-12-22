@@ -12,11 +12,13 @@ from panel.acceso import COOKIE, crear_acceso
 from panel.acceso.datos import Almacen
 from panel.acceso.logica import Acceso
 from panel.comun.seccion import Papel, Seccion
-from panel.config import Config, ErrorDeConfiguracion, leer
+from panel.config import Config, ErrorDeConfiguracion, Mqtt, leer
+from panel.nucleo import proteccion
 from panel.nucleo.aplicacion import SECCIONES, crear
 
 ORIGEN = "https://servidor.ejemplo.ts.net"
 CLAVE = "Clave-Falsa"
+MQTT = Mqtt("127.0.0.1", 1, "clave-falsa-123")  # No hay nada escuchando.
 
 
 def seccion(nombre, papel):
@@ -66,7 +68,7 @@ def plantilla(tmp_path_factory):
 def config(plantilla, tmp_path):
     with sqlite3.connect(plantilla) as origen, sqlite3.connect(tmp_path / "acceso.db") as destino:
         origen.backup(destino)
-    return Config(tmp_path, origen=ORIGEN)
+    return Config(tmp_path, origen=ORIGEN, mqtt=MQTT)
 
 
 def navegador(app):
@@ -248,16 +250,89 @@ def test_cabeceras_de_seguridad(config):
         assert respuesta.headers["x-content-type-options"] == "nosniff"
 
 
+def test_un_flujo_en_vivo_se_corta_si_la_sesion_deja_de_valer(config, monkeypatch):
+    """Sin esto, cerrar la sesión no detendría lo que ya se está viendo."""
+    monkeypatch.setattr(proteccion, "REVISAR_SESION_S", 0)
+    rutas, enviados = APIRouter(), []
+
+    @rutas.get("/vivo")
+    def vivo():
+        def sin_fin():
+            for n in range(100):
+                enviados.append(n)
+                if n == 5:
+                    Almacen(config.datos / "acceso.db").desactivar("residente")
+                yield b"x"
+
+        return StreamingResponse(sin_fin())
+
+    cliente = navegador(crear(config, {"v": lambda _: Seccion("v", rutas, Papel.RESIDENTE)}))
+    entrar(cliente, "residente")
+    respuesta = cliente.get("/api/v/vivo")
+    assert respuesta.status_code == 200
+    assert 5 <= len(respuesta.content) <= 6 and len(enviados) < 10
+
+
+def test_arranque_y_cierre_de_las_secciones(config):
+    hechos = []
+
+    def con_ciclo(nombre, arrancar):
+        rutas = APIRouter()
+        rutas.get("/dato")(lambda: nombre)
+        parar = lambda: hechos.append(f"para {nombre}")  # noqa: E731
+        return lambda _: Seccion(nombre, rutas, Papel.RESIDENTE, arrancar, parar)
+
+    def falla():
+        raise OSError("detalle interno")
+
+    secciones = {
+        "mala": con_ciclo("mala", falla),
+        "buena": con_ciclo("buena", lambda: hechos.append("arranca buena")),
+    }
+    with navegador(crear(config, secciones)) as cliente:
+        entrar(cliente)
+        assert cliente.get("/api/mala/dato").status_code == 503
+        assert cliente.get("/api/buena/dato").status_code == 200
+        assert hechos == ["arranca buena"]
+    assert hechos == ["arranca buena", "para buena"]
+
+
+def test_sin_broker_el_panel_arranca_y_el_laboratorio_lo_indica(config):
+    with navegador(crear(config)) as cliente:
+        entrar(cliente, "residente")
+        assert cliente.get("/api/laboratorio").status_code == 403
+        assert cliente.get("/api/laboratorio/sim-1/vivo").status_code == 403
+        entrar(cliente)
+        assert cliente.get("/api/laboratorio").json() == {"broker": False, "sensores": []}
+        assert cliente.get("/api/laboratorio/A/vivo").status_code == 422
+        assert cliente.get("/api/configuracion").status_code == 200
+
+
+ENTORNO = {
+    "LAB_DIR_DATOS": "/datos",
+    "LAB_MQTT_HOST": "127.0.0.1",
+    "LAB_MQTT_PUERTO": "1884",
+    "LAB_MQTT_CLAVE_PANEL": "clave-falsa-123",
+}
+
+
 def test_configuracion():
-    config = leer({"LAB_DIR_DATOS": "/datos", "LAB_PANEL_PUERTO": "9000"})
+    config = leer(ENTORNO | {"LAB_PANEL_PUERTO": "9000"})
     assert (config.puerto, config.origen) == (9000, "http://127.0.0.1:9000")
-    assert leer({"LAB_DIR_DATOS": "/datos", "LAB_PANEL_ORIGEN": ORIGEN}).origen == ORIGEN
+    assert leer(ENTORNO | {"LAB_PANEL_ORIGEN": ORIGEN}).origen == ORIGEN
+    assert "clave-falsa-123" not in repr(config)
+
+
+@pytest.mark.parametrize("falta", ENTORNO)
+def test_configuracion_incompleta(falta):
+    with pytest.raises(ErrorDeConfiguracion, match=falta):
+        leer({k: v for k, v in ENTORNO.items() if k != falta})
 
 
 @pytest.mark.parametrize(
     "malo",
     [
-        {"LAB_DIR_DATOS": ""},
+        {"LAB_MQTT_PUERTO": "0"},
         {"LAB_PANEL_PUERTO": "0"},
         {"LAB_PANEL_PUERTO": "x"},
         {"LAB_PANEL_ORIGEN": ORIGEN + "/"},
@@ -267,4 +342,4 @@ def test_configuracion():
 )
 def test_configuracion_incorrecta(malo):
     with pytest.raises(ErrorDeConfiguracion):
-        leer({"LAB_DIR_DATOS": "/datos", **malo})
+        leer(ENTORNO | malo)

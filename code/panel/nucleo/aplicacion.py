@@ -2,7 +2,8 @@
 
 import importlib
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -23,7 +24,7 @@ def _cargar(nombre: str) -> Callable[[Config], Seccion]:
 
 # Secciones además de `acceso`, que es la única imprescindible.
 SECCIONES: Mapping[str, Callable[[Config], Seccion]] = {
-    nombre: _cargar(nombre) for nombre in ("configuracion",)
+    nombre: _cargar(nombre) for nombre in ("configuracion", "laboratorio")
 }
 
 
@@ -48,24 +49,46 @@ def _acceso_no_disponible(_peticion: Request, error: Exception) -> JSONResponse:
 def crear(
     config: Config, secciones: Mapping[str, Callable[[Config], Seccion]] = SECCIONES
 ) -> FastAPI:
+    cargadas: list[Seccion] = []
+    caidas: set[str] = set()
+
+    @asynccontextmanager
+    async def en_marcha(_app: FastAPI) -> AsyncIterator[None]:
+        for seccion in cargadas:
+            if seccion.arrancar is not None:
+                try:
+                    seccion.arrancar()
+                except Exception:
+                    registro.exception("La sección %s no ha podido arrancar", seccion.nombre)
+                    caidas.add(seccion.nombre)
+        yield
+        for seccion in cargadas:
+            if seccion.parar is not None and seccion.nombre not in caidas:
+                try:
+                    seccion.parar()
+                except Exception:
+                    registro.exception("La sección %s no se ha cerrado bien", seccion.nombre)
+
     # Sin documentación automática: describiría la API a quien no ha iniciado sesión.
-    app = FastAPI(title="Laboratorio", openapi_url=None, docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="Laboratorio", lifespan=en_marcha, openapi_url=None, docs_url=None, redoc_url=None
+    )
     app.add_exception_handler(RequestValidationError, _peticion_incorrecta)
     app.add_exception_handler(AccesoNoDisponible, _acceso_no_disponible)
 
     acceso = crear_acceso(config.datos)
     app.include_router(acceso.rutas, prefix="/api/acceso")
 
-    caidas = set()
     for nombre, cargar in secciones.items():
         try:
             seccion = cargar(config)
             app.include_router(
                 seccion.rutas, prefix=f"/api/{nombre}", dependencies=[_exigir(seccion.papel)]
             )
+            cargadas.append(seccion)
         except Exception:
             registro.exception("La sección %s no se ha podido cargar", nombre)
             caidas.add(nombre)
 
-    app.add_middleware(Proteccion, acceso=acceso, origen=config.origen, caidas=frozenset(caidas))
+    app.add_middleware(Proteccion, acceso=acceso, origen=config.origen, caidas=caidas)
     return app

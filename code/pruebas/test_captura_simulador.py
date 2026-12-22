@@ -41,7 +41,7 @@ class Laboratorio:
         }  # fmt: skip
         self.entorno |= {f"LAB_MQTT_CLAVE_{m.upper()}": clave for m, clave in claves.items()}
 
-    def lanzar(self, *orden):
+    def lanzar(self, *orden, espera="Conectado al broker"):
         with (self.datos / orden[0]).open("a") as salida:
             proceso = subprocess.Popen(
                 [sys.executable, "-m", *orden], cwd=CODE, env=self.entorno,
@@ -49,7 +49,7 @@ class Laboratorio:
             )  # fmt: skip
         self.procesos.append(proceso)
         if orden[0] != "simulador":
-            esperar(lambda: "Conectado al broker" in (self.datos / orden[0]).read_text())
+            esperar(lambda: espera in (self.datos / orden[0]).read_text())
         return proceso
 
     def simular(self, segundos, velocidad=20):

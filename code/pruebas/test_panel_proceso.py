@@ -17,7 +17,11 @@ def test_arranca_escucha_solo_en_local_y_se_cierra(tmp_path):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         puerto = s.getsockname()[1]
-    entorno = os.environ | {"LAB_DIR_DATOS": str(tmp_path), "LAB_PANEL_PUERTO": str(puerto)}
+    entorno = os.environ | {
+        "LAB_DIR_DATOS": str(tmp_path), "LAB_PANEL_PUERTO": str(puerto),
+        "LAB_MQTT_HOST": "127.0.0.1", "LAB_MQTT_PUERTO": "1",  # Sin broker también arranca.
+        "LAB_MQTT_CLAVE_PANEL": "clave-falsa-123",
+    }  # fmt: skip
     entorno.pop("LAB_PANEL_ORIGEN", None)
     proceso = subprocess.Popen(
         [sys.executable, "-m", "panel"], cwd=CODE, env=entorno,
