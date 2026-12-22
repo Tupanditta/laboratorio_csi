@@ -67,6 +67,7 @@ Límites que deben respetar el diseño, la implementación y el despliegue. Los 
 
 - **RES-18. Datos en local:** Los datos se guardan y procesan en el servidor de casa. Lo único que puede salir es el texto de una alerta, sin nombres de personas ni dirección.
 - **RES-19. Secretos:** Las credenciales se leen de variables de entorno o de archivos ignorados por Git.
+- **RES-31. Interfaz sin recursos externos:** Las páginas del panel no cargan nada de otros servidores: el código, las letras, los iconos y los estilos se sirven desde el propio panel.
 - **RES-20. Datos fuera del repositorio:** Los archivos de base de datos, las capturas y las copias de seguridad no se suben a Git.
 
 - **RES-30. Etiquetas sin nombres:** Las etiquetas, los nombres y las notas de las sesiones describen la situación («una persona andando»), nunca a la persona.

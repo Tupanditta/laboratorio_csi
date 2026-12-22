@@ -5,7 +5,7 @@
 - **Actores secundarios:** ACT-02
 - **Objetivo:** Entrar al panel sin que lo pueda hacer nadie ajeno a la casa
 - **Versión:** 0.2.0
-- **Requisitos relacionados:** RF-22, RF-23, RF-24, RNF-17, RNF-20, RNF-21, RNF-22, RNF-23, RNF-24, RES-03, RES-14, RES-19, RES-21, RES-23, RES-24, RES-25, RES-26
+- **Requisitos relacionados:** RF-22, RF-23, RF-24, RNF-17, RNF-20, RNF-21, RNF-22, RNF-23, RNF-24, RNF-28, RES-03, RES-14, RES-19, RES-21, RES-23, RES-24, RES-25, RES-26, RES-31
 
 ## Precondiciones
 - El usuario tiene una cuenta activa (CU-14).

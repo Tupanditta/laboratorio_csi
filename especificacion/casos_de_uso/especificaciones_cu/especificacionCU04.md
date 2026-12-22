@@ -5,7 +5,7 @@
 - **Actores secundarios:** ninguno
 - **Objetivo:** Revisar la actividad de un periodo
 - **Versión:** 1.0.0
-- **Requisitos relacionados:** RF-03, RF-10, RF-12, RF-17, RNF-04, RNF-19, RES-13, RES-14, RES-21, RES-23, RES-24, RES-25
+- **Requisitos relacionados:** RF-03, RF-10, RF-12, RF-17, RNF-04, RNF-19, RNF-28, RES-13, RES-14, RES-21, RES-23, RES-24, RES-25, RES-31
 
 ## Precondiciones
 - El residente ha iniciado sesión (CU-13).

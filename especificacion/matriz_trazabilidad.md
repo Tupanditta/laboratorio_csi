@@ -61,6 +61,7 @@ Relación de los requisitos y las restricciones con los casos de uso. Debe coinc
 | RNF-25 |   |   |   |   |   |   |   |   |   |   |   |   |   | X |   |
 | RNF-26 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | X |
 | RNF-27 |   |   |   |   |   |   |   | X |   |   |   |   |   |   | X |
+| RNF-28 |   |   | X | X | X |   | X | X | X | X |   | X | X |   | X |
 | RES-01 | X |   | X |   |   |   |   |   |   | X |   | X |   |   | X |
 | RES-02 |   |   | X |   | X |   |   |   |   | X |   | X |   |   |   |
 | RES-03 | X |   |   |   | X |   |   |   |   |   |   | X | X |   |   |
@@ -91,3 +92,4 @@ Relación de los requisitos y las restricciones con los casos de uso. Debe coinc
 | RES-28 |   |   |   |   |   |   |   |   | X |   |   |   |   |   | X |
 | RES-29 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | X |
 | RES-30 |   |   |   |   |   |   |   | X | X |   |   |   |   |   |   |
+| RES-31 |   |   | X | X | X |   | X | X | X | X |   | X | X |   | X |

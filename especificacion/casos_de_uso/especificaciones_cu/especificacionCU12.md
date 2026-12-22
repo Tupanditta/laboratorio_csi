@@ -5,7 +5,7 @@
 - **Actores secundarios:** ninguno
 - **Objetivo:** Saber cuántas personas hay en las habitaciones cubiertas
 - **Versión:** 1.4.0
-- **Requisitos relacionados:** RF-21, RNF-04, RNF-14, RES-01, RES-02, RES-03, RES-05, RES-17, RES-23, RES-24, RES-25
+- **Requisitos relacionados:** RF-21, RNF-04, RNF-14, RNF-28, RES-01, RES-02, RES-03, RES-05, RES-17, RES-23, RES-24, RES-25, RES-31
 
 ## Precondiciones
 - El residente ha iniciado sesión (CU-13).

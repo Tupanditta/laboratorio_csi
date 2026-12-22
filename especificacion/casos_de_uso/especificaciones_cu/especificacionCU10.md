@@ -5,7 +5,7 @@
 - **Actores secundarios:** ACT-02
 - **Objetivo:** Entender de un vistazo dónde hay movimiento
 - **Versión:** 1.2.0
-- **Requisitos relacionados:** RF-18, RNF-01, RNF-04, RNF-16, RES-01, RES-02, RES-21, RES-23, RES-24, RES-25
+- **Requisitos relacionados:** RF-18, RNF-01, RNF-04, RNF-16, RNF-28, RES-01, RES-02, RES-21, RES-23, RES-24, RES-25, RES-31
 
 ## Precondiciones
 - El residente ha iniciado sesión (CU-13).

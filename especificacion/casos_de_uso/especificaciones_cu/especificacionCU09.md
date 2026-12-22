@@ -5,7 +5,7 @@
 - **Actores secundarios:** ninguno
 - **Objetivo:** Entender lo que ocurrió en una sesión y compararla con otra
 - **Versión:** 0.3.0
-- **Requisitos relacionados:** RF-14, RF-15, RF-16, RF-24, RF-28, RF-29, RNF-04, RNF-17, RES-09, RES-13, RES-14, RES-20, RES-23, RES-24, RES-25, RES-28, RES-30
+- **Requisitos relacionados:** RF-14, RF-15, RF-16, RF-24, RF-28, RF-29, RNF-04, RNF-17, RNF-28, RES-09, RES-13, RES-14, RES-20, RES-23, RES-24, RES-25, RES-28, RES-30, RES-31
 
 ## Precondiciones
 - El administrador ha iniciado sesión en el panel (CU-13).

@@ -5,7 +5,7 @@
 - **Actores secundarios:** ACT-03
 - **Objetivo:** Guardar todo lo que ocurre en un periodo, sabiendo en qué situación y con qué configuración
 - **Versión:** 0.3.0
-- **Requisitos relacionados:** RF-13, RF-14, RF-24, RF-28, RNF-17, RNF-18, RNF-27, RES-06, RES-07, RES-10, RES-11, RES-12, RES-13, RES-14, RES-15, RES-20, RES-22, RES-23, RES-24, RES-25, RES-27, RES-30
+- **Requisitos relacionados:** RF-13, RF-14, RF-24, RF-28, RNF-17, RNF-18, RNF-27, RNF-28, RES-06, RES-07, RES-10, RES-11, RES-12, RES-13, RES-14, RES-15, RES-20, RES-22, RES-23, RES-24, RES-25, RES-27, RES-30, RES-31
 
 ## Precondiciones
 - El administrador ha iniciado sesión en el panel (CU-13).

@@ -5,7 +5,7 @@
 - **Actores secundarios:** ninguno
 - **Objetivo:** Que el sistema refleje qué sensor hay en cada habitación
 - **Versión:** 0.2.0
-- **Requisitos relacionados:** RF-04, RF-05, RF-06, RF-07, RF-24, RES-02, RES-03, RES-06, RES-12, RES-14, RES-21, RES-23, RES-24, RES-25
+- **Requisitos relacionados:** RF-04, RF-05, RF-06, RF-07, RF-24, RNF-28, RES-02, RES-03, RES-06, RES-12, RES-14, RES-21, RES-23, RES-24, RES-25, RES-31
 
 ## Precondiciones
 - El administrador ha iniciado sesión (CU-13).
