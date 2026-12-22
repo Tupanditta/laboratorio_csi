@@ -17,6 +17,7 @@ class SensorDeCasa(NamedTuple):
     nombre: str
     antena: str
     habitacion: str | None
+    uso: str
 
 
 def sensores_activos(ruta: Path) -> dict[str, SensorDeCasa]:
@@ -24,7 +25,7 @@ def sensores_activos(ruta: Path) -> dict[str, SensorDeCasa]:
     try:
         with abrir_ajena(ruta, VERSION_CASA) as db:
             filas = db.execute(
-                """SELECT s.id, s.nombre, s.antena, h.nombre
+                """SELECT s.id, s.nombre, s.antena, h.nombre, s.uso
                    FROM sensor s
                    LEFT JOIN asignacion a ON a.sensor_id = s.id AND a.hasta IS NULL
                    LEFT JOIN habitacion h ON h.id = a.habitacion_id

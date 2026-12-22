@@ -9,6 +9,7 @@ from uuid import UUID
 
 from contratos import temas
 from contratos.mensajes import (
+    SALUD_CADUCA_MS,
     EstadoCaptura,
     EstadoModulo,
     OrdenCaptura,
@@ -22,7 +23,6 @@ SUSCRIPCIONES = [
     (temas.salud("captura"), 1),
 ]
 ESPERA_S = 5
-SALUD_CADUCA_MS = 30_000
 
 
 class GrabacionNoDisponible(Exception):

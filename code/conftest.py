@@ -24,14 +24,18 @@ def _cargar_script():
     return modulo
 
 
+def puerto_libre():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 @pytest.fixture(scope="session")
 def broker(tmp_path_factory):
     if MOSQUITTO is None:
         pytest.skip("Mosquitto no está instalado")
     carpeta = tmp_path_factory.mktemp("broker")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        puerto = s.getsockname()[1]
+    puerto = puerto_libre()
     env = carpeta / "variables"
     claves = _cargar_script().preparar(carpeta, env, puerto)
     with (carpeta / "registro").open("w") as registro:

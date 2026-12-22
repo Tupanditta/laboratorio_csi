@@ -25,7 +25,7 @@ def _cargar(nombre: str) -> Callable[[Config], Seccion]:
 # Secciones además de `acceso`, que es la única imprescindible.
 SECCIONES: Mapping[str, Callable[[Config], Seccion]] = {
     nombre: _cargar(nombre)
-    for nombre in ("estado", "historico", "configuracion", "laboratorio", "sesiones")
+    for nombre in ("estado", "historico", "configuracion", "laboratorio", "sesiones", "salud")
 }
 
 
