@@ -8,6 +8,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from panel.comun.base import BasePropia, abrir_ajena
+from panel.comun.eventos import VERSION_EVENTOS
 
 # Cada elemento es una versión del esquema. Las ya publicadas no se modifican: se añade otra.
 MIGRACIONES: tuple[tuple[str, ...], ...] = (
@@ -41,7 +42,6 @@ MIGRACIONES: tuple[tuple[str, ...], ...] = (
         "CREATE INDEX ix_asignacion_habitacion ON asignacion (habitacion_id, desde)",
     ),
 )
-VERSION_EVENTOS = 1  # Esquema de `eventos.db` que se sabe leer.
 
 
 class CasaNoDisponible(Exception):
