@@ -43,3 +43,19 @@ mosquitto_sub -h "$LAB_MQTT_HOST" -p "$LAB_MQTT_PUERTO" -u ingesta -P "$LAB_MQTT
 .venv/bin/pytest -m integracion         # Arrancan su propio broker
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
+
+## Ingesta
+
+Con el broker en marcha:
+
+```bash
+set -a; . ./.env; set +a
+.venv/bin/python -m ingesta   # Ctrl+C para parar
+```
+
+Guarda en `$LAB_DIR_DATOS/eventos.db`. Para ver los últimos eventos, con la ingesta en marcha o parada:
+
+```bash
+.venv/bin/python -m sqlite3 "$LAB_DIR_DATOS/eventos.db" \
+  "SELECT sensor_id, datetime(inicio/1000, 'unixepoch', 'localtime'), (fin-inicio)/1000.0, motivo_cierre FROM evento_movimiento ORDER BY inicio DESC LIMIT 10"
+```
