@@ -1,0 +1,10 @@
+.casa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.casa .tarjeta { display: grid; align-content: space-between; gap: 12px; padding: 16px 16px 8px; }
+.casa h3, .casa p { overflow-wrap: anywhere; }
+.casa .fila { gap: 4px 8px; }
+.casa .acciones { justify-content: flex-start; margin: 0 -12px; gap: 0; }
+.seccion > .fila { margin-bottom: 12px; }
+.plegado > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--primary); }
+.plegado > summary::before { content: "▸"; width: 20px; }
+.plegado[open] > summary::before { content: "▾"; }
+.plegado { margin-top: 8px; }

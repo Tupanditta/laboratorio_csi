@@ -1,0 +1,7 @@
+.controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.controles .boton { width: 100%; padding: 0 8px; }
+@media (min-width: 840px) {
+  .controles { grid-template-columns: 220px 220px 1fr auto auto; }
+  .controles .pausar { grid-column: 4; }
+  .controles .boton { padding: 0 16px; }
+}

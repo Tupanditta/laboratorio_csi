@@ -1,10 +1,15 @@
 """Busca importaciones que rompen el aislamiento entre módulos (RES-13 y RES-24)."""
 
 import ast
+import re
 from pathlib import Path
 
 COMPARTIDO = "contratos"
 IGNORADAS = {"pruebas", "despliegue", "firmware"}
+
+
+# Lo que carga un archivo de una página: `import … from "ruta"` e `import("ruta")`.
+_JS = re.compile(r"""(?:\bfrom|\bimport)\s*\(?\s*["'`]([^"'`\s]+)["'`]""")
 
 
 def _paquetes(carpeta: Path) -> set[str]:
@@ -45,4 +50,24 @@ def infracciones(raiz: Path) -> list[str]:
                     origen, seccion = partes[1], ruta[1]
                     if origen != "nucleo" and seccion in secciones - {origen, "comun"}:
                         errores.append(f"{'/'.join(partes)} importa la sección {seccion}")
+    return errores
+
+
+def infracciones_paginas(raiz: Path) -> list[str]:
+    """El código de una página solo usa el suyo y el de `comun`, y nada de fuera (RES-31)."""
+    errores = []
+    for archivo in sorted((raiz / "panel").glob("*/vistas/**/*.js")):
+        partes = archivo.relative_to(raiz / "panel").parts
+        pieza = partes[0]
+        for ruta in _JS.findall(archivo.read_text(encoding="utf-8")):
+            nombre = "/".join(partes)
+            if not ruta.startswith(("./", "../")):
+                errores.append(f"{nombre} carga {ruta}")
+                continue
+            # Se sirven como /recursos/<pieza>/…, sin la carpeta `vistas`.
+            destino = Path(pieza, *partes[2:]).parent
+            for paso in ruta.split("/"):
+                destino = destino.parent if paso == ".." else destino / paso
+            if pieza != "nucleo" and destino.parts[0] not in (pieza, "comun"):
+                errores.append(f"{nombre} usa la sección {destino.parts[0]}")
     return errores

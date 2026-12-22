@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar — Ondas</title>
+<script src="/recursos/comun/tema.js"></script>
+<link rel="stylesheet" href="/recursos/comun/estilos.css">
+<link rel="icon" href="/recursos/comun/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/recursos/comun/icono-180.png">
+<link rel="manifest" href="/recursos/comun/manifest.webmanifest">
+<link rel="stylesheet" href="/recursos/acceso/entrar.css">
+<script type="module" src="/recursos/acceso/entrar.js"></script>
+</head>
+<body>
+<main class="entrada-pagina">
+  <h1 class="marca"><svg class="icono" aria-hidden="true"><use href="/recursos/comun/iconos.svg#marca"></use></svg>Ondas</h1>
+  <form class="tarjeta formulario" id="entrar" novalidate>
+    <div class="campo">
+      <label for="nombre">Usuario</label>
+      <input class="entrada" id="nombre" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required autofocus>
+    </div>
+    <div class="campo">
+      <label for="contrasena">Contraseña</label>
+      <div class="con-boton">
+        <input class="entrada" id="contrasena" name="password" type="password" autocomplete="current-password" maxlength="1024" required aria-describedby="mal">
+        <button type="button" id="ver" aria-pressed="false" aria-label="Mostrar la contraseña"><svg class="icono" aria-hidden="true"><use href="/recursos/comun/iconos.svg#ver"></use></svg></button>
+      </div>
+    </div>
+    <p class="mal" id="mal" role="alert"></p>
+    <button class="boton principal" id="enviar">Entrar</button>
+  </form>
+</main>
+</body>
+</html>

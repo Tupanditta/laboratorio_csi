@@ -159,3 +159,25 @@ def test_diferencias():
     assert resultado["escalas_distintas"] is False
     c = sesion(algoritmos=[("propio", "2", {"umbral": 1})])
     assert diferencias(a, c)["escalas_distintas"] is True
+
+
+def test_si_falta_un_algoritmo_no_son_escalas_distintas():
+    con, sin = sesion(algoritmos=[("propio", "1", {"umbral": 1})]), sesion()
+    resultado = diferencias(con, sin)
+    assert resultado["algoritmos"] and resultado["escalas_distintas"] is False
+
+
+def test_que_se_esta_grabando():
+    class Archivo:
+        def nombre(self, sesion_id):
+            return {4: "Paseo"}[sesion_id]
+
+    broker = Broker()
+    sesiones = Sesiones(Archivo(), broker.grabadora, dict, hora=lambda: 7)
+    parada = sesiones.grabacion()
+    assert parada == {"disponible": False, "estado": None, "nombre": None, "hora": 7}
+    broker.llega(temas.salud("captura"), SALUD)
+    broker.llega(temas.CAPTURA_ESTADO, {"sesion_id": 4, "inicio": 5})
+    en_curso = sesiones.grabacion()
+    assert en_curso["disponible"] and en_curso["nombre"] == "Paseo"
+    assert en_curso["estado"]["inicio"] == 5

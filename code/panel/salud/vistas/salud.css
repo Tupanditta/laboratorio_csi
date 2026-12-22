@@ -1,0 +1,10 @@
+.partes { overflow: hidden; border: 1px solid var(--outline-variant); border-radius: 16px; background: var(--tarjeta); }
+.partes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 12px 16px; }
+.partes li + li { border-top: 1px solid var(--outline-variant); }
+.partes h3, .partes p { overflow-wrap: anywhere; }
+.partes .tenue, .partes .afecta { font-size: 12px; line-height: 18px; }
+.partes .afecta { grid-column: 1 / -1; }
+.partes-titulo { margin-bottom: 12px; }
+.resumen { border-radius: 16px; padding: 16px; font-weight: 600; align-items: center; }
+.resumen.bien { background: var(--primary-container); color: var(--on-primary-container); }
+@media (min-width: 840px) { .dos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .dos .resumen { grid-column: 1 / -1; } }

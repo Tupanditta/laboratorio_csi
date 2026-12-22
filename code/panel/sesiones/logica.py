@@ -1,5 +1,6 @@
 """Reglas para grabar, consultar y comparar sesiones."""
 
+import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import NamedTuple
 from uuid import uuid4
@@ -23,6 +24,10 @@ MAXIMO = 5000  # Filas de cada tipo por petición: unos 20 minutos de un sensor.
 CAMPOS_SENSOR = ("habitacion", "antena", "modo", "distancia_m")
 
 
+def _ahora() -> int:
+    return time.time_ns() // 1_000_000
+
+
 class SesionDesconocida(Exception):
     pass
 
@@ -43,7 +48,9 @@ class Sesiones:
         archivo: Archivo,
         grabadora: Grabadora,
         sensores: Callable[[], Mapping[str, SensorDeCasa]],
+        hora: Callable[[], int] = _ahora,
     ):
+        self._hora = hora
         self._archivo = archivo
         self._grabadora = grabadora
         self._sensores = sensores
@@ -51,13 +58,20 @@ class Sesiones:
     # --- Consultar ---
 
     def lista(self, etiquetas: Sequence[int]) -> dict:
+        return {"sesiones": self._archivo.sesiones(etiquetas), "grabacion": self._grabacion()}
+
+    def grabacion(self) -> dict:
+        """Si se puede grabar y qué se está grabando, sin leer toda la lista."""
+        datos = self._grabacion()
+        en_curso = datos["estado"] and datos["estado"]["sesion_id"]
+        nombre = self._archivo.nombre(en_curso) if en_curso is not None else None
+        return datos | {"nombre": nombre, "hora": self._hora()}
+
+    def _grabacion(self) -> dict:
         estado = self._grabadora.estado
         return {
-            "sesiones": self._archivo.sesiones(etiquetas),
-            "grabacion": {
-                "disponible": self._grabadora.disponible,
-                "estado": estado.model_dump(mode="json") if estado is not None else None,
-            },
+            "disponible": self._grabadora.disponible,
+            "estado": estado.model_dump(mode="json") if estado is not None else None,
         }
 
     def etiquetas(self) -> list[dict]:
@@ -208,6 +222,8 @@ def diferencias(a: dict, b: dict) -> dict:
         "algoritmos": distintos,
         # Con versiones distintas, las puntuaciones pueden usar escalas diferentes.
         "escalas_distintas": any(
-            {c["version"] for c in d["a"]} != {c["version"] for c in d["b"]} for d in distintos
+            {c["version"] for c in d["a"]} != {c["version"] for c in d["b"]}
+            for d in distintos
+            if d["a"] and d["b"]  # Si falta en una, no hay puntuaciones que confundir.
         ),
     }

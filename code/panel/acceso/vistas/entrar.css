@@ -1,0 +1,7 @@
+.entrada-pagina { display: grid; align-content: center; gap: 24px; width: min(392px, 100%); min-height: 100dvh; padding: 24px 16px; }
+.entrada-pagina .marca { justify-content: center; margin: 0; font-size: 28px; line-height: 34px; }
+.entrada-pagina .marca .icono { width: 44px; height: 44px; padding: 9px; }
+.entrada-pagina .tarjeta { padding: 24px; }
+.con-boton { position: relative; }
+.con-boton .entrada { padding-right: 52px; }
+.con-boton button { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 44px; height: 100%; border: 0; border-radius: 12px; background: none; cursor: pointer; }

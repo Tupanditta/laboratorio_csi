@@ -1,0 +1,20 @@
+.filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.filtros .otro { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
+.dias { display: grid; gap: 24px; }
+.dias h2 { margin-bottom: 8px; font: 600 14px/20px "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--on-surface-variant); }
+.dias ol { overflow: hidden; border: 1px solid var(--outline-variant); border-radius: 16px; background: var(--tarjeta); }
+.dias li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 16px; }
+.dias li + li { border-top: 1px solid var(--outline-variant); }
+.dias li > .icono { grid-row: span 2; margin-top: 1px; color: var(--primary); }
+.dias .lugar { font-weight: 600; overflow-wrap: anywhere; }
+.dias .cuanto { text-align: right; }
+.dias .detalle { grid-column: 2 / -1; font-size: 12px; line-height: 18px; }
+.dias .detalle p + p { margin-top: 2px; }
+.dias .hueco { background: var(--surface-container-low); color: var(--on-surface-variant); }
+.dias .hueco > .icono { color: inherit; }
+.dias .hueco .lugar { font-weight: 400; }
+.mas { justify-self: center; }
+@media (min-width: 840px) {
+  .filtros { grid-template-columns: 240px 240px minmax(0, 1fr); }
+  .filtros .otro { grid-column: auto; }
+}

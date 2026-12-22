@@ -45,6 +45,14 @@ mosquitto_sub -h "$LAB_MQTT_HOST" -p "$LAB_MQTT_PUERTO" -u ingesta -P "$LAB_MQTT
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
+`pruebas/test_interfaz.py` recorre las páginas en un navegador de verdad. Se descarga una sola vez, dentro del entorno virtual; sin él, esas pruebas se saltan:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=0 .venv/bin/playwright install --only-shell chromium
+mkdir -p /tmp/capturas
+LAB_CAPTURAS=/tmp/capturas .venv/bin/pytest pruebas/test_interfaz.py   # Guarda una imagen de cada pantalla
+```
+
 ## Ingesta
 
 Con el broker en marcha:
@@ -88,7 +96,7 @@ Para repetir el cálculo sobre una sesión grabada, con el mismo código. Con un
 
 ## Panel
 
-De momento solo ofrece la API, sin páginas. Primero crea una cuenta; pide la contraseña sin mostrarla:
+Primero crea una cuenta; pide la contraseña sin mostrarla:
 
 ```bash
 set -a; . ./.env; set +a
@@ -102,7 +110,20 @@ Después arráncalo. Funciona aunque el broker o los demás módulos estén para
 .venv/bin/python -m panel   # Ctrl+C para parar
 ```
 
-Escucha solo en este ordenador, en http://127.0.0.1:8000. Para probar el acceso desde otra terminal, cambia la contraseña por la tuya:
+Escucha solo en este ordenador. Ábrelo en http://127.0.0.1:8000 con esa dirección exacta: con `localhost` el panel rechaza la entrada, porque solo admite la de `LAB_PANEL_ORIGEN`.
+
+| Página | Para qué | Quién |
+|---|---|---|
+| `/estado` | Qué pasa ahora en cada habitación | Todos |
+| `/historico` | Movimientos anteriores y ratos sin datos | Todos |
+| `/laboratorio` | De la señal a la conclusión, en directo | Administrador |
+| `/sesiones` | Grabar, revisar y comparar | Administrador |
+| `/configuracion` | Habitaciones y sensores | Administrador |
+| `/salud` | Qué funciona y qué no | Administrador |
+
+Las páginas están en `panel/<sección>/vistas`, y lo compartido en `panel/comun/vistas`. No hay que compilar nada: basta con recargar el navegador. Las letras, los iconos y uPlot están copiados ahí con sus licencias.
+
+El resto de este apartado describe la API que usan las páginas. Para probar el acceso desde otra terminal, cambia la contraseña por la tuya:
 
 ```bash
 curl -i http://127.0.0.1:8000/api/acceso/yo   # 401: hace falta iniciar sesión
@@ -186,6 +207,7 @@ Solo para administradores. Consultarlas no necesita que `captura` esté en march
 |---|---|
 | `GET` | Sesiones y estado de la grabación. `?etiqueta=1&etiqueta=2` deja solo las que tienen ambas |
 | `GET /etiquetas` | Etiquetas que ya existen |
+| `GET /grabacion` | Si se puede grabar y qué se está grabando |
 | `GET /<id>` | Configuración y recuento de datos recibidos y perdidos |
 | `GET /<id>/linea?sensor=<sensor>` | Lecturas y resultados en orden. `desde` y `hasta` eligen un tramo |
 | `GET /<id>/instante?sensor=<sensor>&instante=<ms>` | Todos los valores de un momento |

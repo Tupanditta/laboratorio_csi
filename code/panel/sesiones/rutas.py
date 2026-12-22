@@ -63,6 +63,10 @@ def crear_rutas(sesiones: Sesiones) -> APIRouter:
     def etiquetas() -> list[dict]:
         return sesiones.etiquetas()
 
+    @rutas.get("/grabacion")
+    def grabacion() -> dict:
+        return sesiones.grabacion()
+
     @rutas.get("/comparar")
     def comparar(a: IdBuscado, b: IdBuscado) -> dict:
         with _errores():
