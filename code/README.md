@@ -96,7 +96,7 @@ set -a; . ./.env; set +a
 .venv/bin/python -m panel.acceso --help   # Cambiar la contraseña, desactivar, listar…
 ```
 
-Después arráncalo. No necesita el broker ni la ingesta:
+Después arráncalo. Funciona aunque el broker o los demás módulos estén parados; solo faltan los datos que dependen de ellos:
 
 ```bash
 .venv/bin/python -m panel   # Ctrl+C para parar
@@ -145,3 +145,12 @@ panel.post(
 panel.put("/api/configuracion/sensores/sim-1/asignacion", json={"habitacion_id": 1}).json()
 panel.get("/api/configuracion").json()
 ```
+
+### Laboratorio en directo
+
+Solo para administradores:
+
+| Petición | Para qué |
+|---|---|
+| `GET /api/laboratorio` | Sensores conocidos, su estado y sus algoritmos |
+| `GET /api/laboratorio/<sensor>/vivo` | Flujo continuo (*Server-Sent Events*) con lecturas, CSI y pasos de cada algoritmo |

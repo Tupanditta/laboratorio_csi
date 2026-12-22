@@ -1,5 +1,6 @@
 """Lo que cada sección entrega al núcleo para que la publique."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -25,8 +26,13 @@ class Usuario:
 
 @dataclass(frozen=True)
 class Seccion:
-    """Las rutas se publican bajo `/api/<nombre>`. `papel` es el mínimo para usarlas."""
+    """Las rutas se publican bajo `/api/<nombre>`. `papel` es el mínimo para usarlas.
+
+    `arrancar` y `parar` son para lo que deba funcionar mientras el panel esté en marcha.
+    """
 
     nombre: str
     rutas: APIRouter
     papel: Papel
+    arrancar: Callable[[], None] | None = None
+    parar: Callable[[], None] | None = None
