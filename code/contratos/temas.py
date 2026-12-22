@@ -16,6 +16,7 @@ MOTION = "binary_sensor/motion/state"
 CALIBRATING = "binary_sensor/calibrating/state"
 MOVEMENT = "sensor/movement/state"
 THRESHOLD = "number/threshold/state"
+CSI_BRUTO = "csi/bruto"  # Solo la placa de laboratorio (design.md, sección 4.2)
 
 # --- Mensajes internos ---
 INTERNO = "lab/v1"

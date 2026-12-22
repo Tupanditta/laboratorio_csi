@@ -17,6 +17,7 @@ def test_rechaza_conexiones_sin_credenciales_validas(conectar, usuario, clave):
         ("c6-1", "lab/sensores/c6-2/status", False),
         ("c6-1", "lab/v1/sensor/c6-1/estado", False),
         ("simulador", "lab/sensores/sim-1/status", True),
+        ("simulador", "lab/sensores/sim-lab/csi/bruto", True),
         ("simulador", "lab/sensores/c6-1/status", False),
         ("ingesta", "lab/v1/sensor/c6-1/estado", True),
         ("ingesta", "lab/v1/salud/ingesta", True),

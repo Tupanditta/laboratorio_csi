@@ -17,7 +17,7 @@ sudo apt install mosquitto mosquitto-clients
 mosquitto -c .local/broker/mosquitto.conf
 ```
 
-Escucha solo en este ordenador, en el puerto 1884. El primer paso crea `.env` con contraseñas aleatorias; Git lo ignora.
+Escucha solo en este ordenador, en el puerto 1884. El primer paso crea `.env` con contraseñas aleatorias; Git lo ignora. Si cambia `despliegue/broker/permisos.acl`, repítelo con `--renovar` y reinicia el broker.
 
 ## Simulador
 
@@ -26,6 +26,7 @@ Con el broker en marcha, en otra terminal:
 ```bash
 set -a; . ./.env; set +a                  # Carga las variables en esta terminal
 .venv/bin/python -m simulador movimiento  # Ctrl+C para parar
+.venv/bin/python -m simulador movimiento --laboratorio  # Añade un sensor con CSI en bruto
 .venv/bin/python -m simulador --help      # Escenarios y opciones
 ```
 

@@ -14,7 +14,7 @@ PAUSA_MAXIMA_S = 0.5  # Para revisar la salud y el broker aunque no haya nada qu
 
 
 def _describir(accion: Accion) -> str | None:
-    """Texto para la consola. Las puntuaciones se omiten: llegan cuatro por segundo."""
+    """Texto para la consola. Las puntuaciones y el CSI se omiten: llegan cuatro por segundo."""
     match accion.tipo:
         case Tipo.CONECTAR:
             return "se conecta"
@@ -22,7 +22,7 @@ def _describir(accion: Accion) -> str | None:
             return "se apaga de forma ordenada"
         case Tipo.ENMUDECER:
             return "se queda sin corriente"
-    if not accion.retenido:
+    if not accion.valido:
         return f"envía un mensaje inválido: {accion.valor[:20]!r}"
     return {
         (temas.MOTION, b"ON"): "empieza el movimiento",
