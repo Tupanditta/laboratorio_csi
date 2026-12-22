@@ -1,0 +1,30 @@
+# Permisos por usuario (design.md, sección 4.5). Lo que no aparece, se deniega.
+# Los usuarios de captura, analisis y alertas se añaden con sus versiones.
+
+# --- Placas ---
+user c6-1
+topic write lab/sensores/c6-1/#
+topic read lab/sensores/c6-1/+/+/command
+
+user c6-2
+topic write lab/sensores/c6-2/#
+topic read lab/sensores/c6-2/+/+/command
+
+# --- Módulos ---
+user simulador
+topic write lab/sensores/sim-1/#
+topic write lab/sensores/sim-2/#
+topic write lab/v1/salud/simulador
+
+user ingesta
+topic read lab/sensores/#
+topic write lab/v1/sensor/+/estado
+topic write lab/v1/sensor/+/lectura
+topic write lab/v1/sensor/+/evento
+topic write lab/v1/algoritmo/espectre/#
+topic write lab/v1/salud/ingesta
+
+user panel
+topic read lab/v1/#
+topic write lab/v1/captura/orden
+topic write lab/v1/salud/panel
