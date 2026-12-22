@@ -3,26 +3,9 @@
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import StrEnum
 
+from panel.comun.eventos import Valor, valor_actual
 from panel.estado.datos import Habitacion, SensorAsignado, Situacion
-
-# Si `ingesta` se para, la base conserva el último estado, que ya no es cierto (RF-02).
-# Mientras conoce el movimiento, lo guarda una vez por segundo.
-CADUCA_MS = 15_000
-CADUCA_CALIBRANDO_MS = 300_000  # Al calibrar puede no guardar nada hasta que termina.
-
-
-class Valor(StrEnum):
-    """De más a menos prioritario cuando una habitación tiene varios sensores.
-
-    «Sin movimiento» es el último: solo se puede decir si todos dan datos.
-    """
-
-    MOVIMIENTO = "movimiento"
-    SIN_DATOS = "sin_datos"
-    CALIBRANDO = "calibrando"
-    SIN_MOVIMIENTO = "sin_movimiento"
 
 
 @dataclass(frozen=True)
@@ -61,16 +44,17 @@ def estado_sensor(sensor: SensorAsignado, situacion: Situacion | None, ahora: in
 
 
 def _interpretar(s: Situacion, ahora: int) -> tuple[Valor, int | None]:
-    antiguedad = ahora - s.actualizado_en
-    if not s.conectado:
-        return Valor.SIN_DATOS, s.ultima_incidencia
-    if s.calibrando and antiguedad <= CADUCA_CALIBRANDO_MS:
-        return Valor.CALIBRANDO, s.ultima_incidencia
-    if s.calibrando or s.movimiento is None or antiguedad > CADUCA_MS:
-        return Valor.SIN_DATOS, s.actualizado_en
-    if s.movimiento:
-        return Valor.MOVIMIENTO, s.evento_inicio
-    return Valor.SIN_MOVIMIENTO, _ultimo(s.ultimo_fin, s.ultima_incidencia)
+    valor = valor_actual(s.conectado, s.calibrando, s.movimiento, s.actualizado_en, ahora)
+    match valor:
+        case Valor.MOVIMIENTO:
+            desde = s.evento_inicio
+        case Valor.SIN_MOVIMIENTO:
+            desde = _ultimo(s.ultimo_fin, s.ultima_incidencia)
+        case Valor.SIN_DATOS if s.conectado:
+            desde = s.actualizado_en  # Dejó de contar cosas sin desconectarse.
+        case _:
+            desde = s.ultima_incidencia
+    return valor, desde
 
 
 def estado_habitacion(habitacion: Habitacion, sensores: list[EstadoSensor]) -> EstadoHabitacion:

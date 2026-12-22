@@ -157,6 +157,18 @@ La puede ver cualquier usuario:
 
 Si `ingesta` se para, las habitaciones pasan a `sin_datos` a los 15 s: lo último guardado ya no es de fiar.
 
+### Histórico
+
+Lo puede ver cualquier usuario. Las rutas están bajo `/api/historico`:
+
+| Petición | Para qué |
+|---|---|
+| `GET /habitaciones` | Habitaciones por las que se puede filtrar, incluidas las desactivadas |
+| `GET /eventos` | Movimientos, del más reciente al más antiguo. Si hay más, se piden repitiendo `desde` y `hasta` con `siguiente` como `cursor` |
+| `GET /huecos` | Intervalos sin datos o calibrando de cada habitación |
+
+`desde` y `hasta` eligen el periodo en milisegundos UTC (las últimas 24 h si faltan) y `habitacion=<id>`, la habitación. En `/eventos`, `sin_asignar=true` deja solo los de sensores que no estaban en ninguna.
+
 ### Laboratorio en directo
 
 Solo para administradores:
