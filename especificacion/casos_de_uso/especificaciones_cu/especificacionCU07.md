@@ -5,7 +5,7 @@
 - **Actores secundarios:** ninguno
 - **Objetivo:** Localizar qué parte del sistema falla
 - **Versión:** 1.0.0
-- **Requisitos relacionados:** RF-03, RF-11, RF-24, RNF-02, RNF-03, RNF-04, RNF-05, RES-12, RES-13, RES-16, RES-21, RES-22, RES-23, RES-24, RES-25
+- **Requisitos relacionados:** RF-03, RF-11, RF-24, RNF-02, RNF-03, RNF-04, RNF-05, RNF-28, RES-12, RES-13, RES-16, RES-21, RES-22, RES-23, RES-24, RES-25, RES-31
 
 ## Precondiciones
 - El administrador ha iniciado sesión (CU-13).

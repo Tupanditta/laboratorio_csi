@@ -5,7 +5,7 @@
 - **Actores secundarios:** ACT-03
 - **Objetivo:** Entender cómo se llega de la señal a la conclusión
 - **Versión:** 0.3.0
-- **Requisitos relacionados:** RF-24, RF-26, RF-27, RF-30, RNF-04, RNF-16, RNF-17, RNF-26, RNF-27, RES-01, RES-12, RES-13, RES-15, RES-16, RES-17, RES-23, RES-24, RES-25, RES-27, RES-28, RES-29
+- **Requisitos relacionados:** RF-24, RF-26, RF-27, RF-30, RNF-04, RNF-16, RNF-17, RNF-26, RNF-27, RNF-28, RES-01, RES-12, RES-13, RES-15, RES-16, RES-17, RES-23, RES-24, RES-25, RES-27, RES-28, RES-29, RES-31
 
 ## Precondiciones
 - El administrador ha iniciado sesión en el panel (CU-13).

@@ -132,6 +132,7 @@ CREATE INDEX ix_evento_sensor_instante ON evento_sensor (sensor_id, instante);
 - **Puntuación:** no se guarda cada valor, salvo en una sesión (serían unas 690 000 filas al día con dos sensores). Se guardan la media y el máximo del evento, y `estado_sensor` se actualiza como mucho una vez por segundo.
 - **Algoritmo:** se anota porque las puntuaciones de `lightweight` y `high_accuracy` usan escalas distintas y no se pueden comparar.
 - **Desconexión o calibración:** se cierra el evento en curso con su motivo y `movimiento` pasa a `NULL`.
+- **Sin lecturas o `ingesta` parada:** si un sensor conectado deja de enviar lecturas, o `ingesta` ha estado parada 10 s o más, se registra `desconectado` en `evento_sensor`, y `conectado` al volver los datos.
 - **Pérdida del broker:** `ingesta` trata a todos los sensores como desconectados hasta volver a recibir su estado.
 - **Mensajes retenidos:** al reconectar, el broker reenvía el último valor, que puede ser antiguo. Se aplica así:
 
@@ -209,7 +210,7 @@ CREATE TABLE lectura (                     -- Unas 4 por segundo y sensor
         REFERENCES sesion_sensor (sesion_id, sensor_id) ON DELETE CASCADE
 );
 
-CREATE TABLE lote_csi (                    -- Paquetes de aproximadamente un segundo
+CREATE TABLE lote_csi (                    -- Unos 4 por segundo: tal como llegan
     sesion_id    INTEGER NOT NULL,
     sensor_id    TEXT    NOT NULL,
     secuencia    INTEGER NOT NULL,         -- Los huecos indican lotes perdidos

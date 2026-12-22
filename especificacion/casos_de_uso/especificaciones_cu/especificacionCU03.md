@@ -5,7 +5,7 @@
 - **Actores secundarios:** ninguno
 - **Objetivo:** Saber en qué habitaciones hay movimiento en este momento
 - **Versión:** 1.0.0
-- **Requisitos relacionados:** RF-02, RF-09, RF-17, RNF-01, RNF-04, RNF-05, RNF-16, RES-01, RES-02, RES-13, RES-14, RES-21, RES-23, RES-24, RES-25
+- **Requisitos relacionados:** RF-02, RF-09, RF-17, RNF-01, RNF-04, RNF-05, RNF-16, RNF-28, RES-01, RES-02, RES-13, RES-14, RES-21, RES-23, RES-24, RES-25, RES-31
 
 ## Precondiciones
 - Hay al menos una habitación con un sensor asignado.

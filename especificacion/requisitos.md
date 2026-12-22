@@ -376,3 +376,10 @@ El **origen** indica la versión de la hoja de ruta en la que se entrega cada re
 - **Prioridad:** Alta
 - **Origen:** Usuario; hoja de ruta, versión 0.3.0
 - **Estado:** Confirmado
+
+### RNF-28. Adaptación al móvil
+- **Descripción:** Usabilidad. El panel se puede usar igual desde el móvil y desde el ordenador.
+- **Medida:** Con 360, 390 y 1280 px de ancho, todas las acciones de cada pantalla se pueden completar y la página no se desplaza en horizontal.
+- **Prioridad:** Alta
+- **Origen:** Usuario, especificación de la interfaz
+- **Estado:** Confirmado

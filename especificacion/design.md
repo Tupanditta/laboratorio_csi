@@ -2,7 +2,7 @@
 
 Este documento fija los lenguajes, herramientas, métodos y protocolos con los que se implementa lo especificado en `especificacion/`. No contiene código. Si una decisión de este documento contradice una regla, un requisito o una restricción, prevalece la especificación y este documento debe corregirse.
 
-**Alcance actual:** el backend. La interfaz web y móvil se especificará cuando el backend esté terminado (sección 12).
+**Alcance actual:** el servidor. La interfaz web y móvil está en [`interfaz.md`](interfaz.md).
 
 **Estado de las decisiones:** todas las de este documento están confirmadas por el propietario. Lo que falta por decidir se marca como `[por definir]` y se resume en la sección 13.
 
@@ -26,6 +26,7 @@ Este documento fija los lenguajes, herramientas, métodos y protocolos con los q
 | Acceso a SQLite | Módulo `sqlite3` de Python, con SQL escrito a mano | Decidido |
 | Cálculo | NumPy | Decidido |
 | Contraseñas | Argon2id, con `argon2-cffi` | Decidido |
+| Interfaz | HTML, CSS y JavaScript servidos por el panel (`interfaz.md`) | Decidido |
 | Pruebas y estilo | `pytest` y `ruff` | Decidido |
 | Ejecución | Servicios de `systemd` | Decidido |
 
@@ -104,7 +105,7 @@ Las carpetas se crean cuando llega su versión, no antes.
 | Salida | Publicación en MQTT o respuestas | Decidir |
 | `pruebas/` | Pruebas del módulo | Depender de otro módulo |
 
-Las secciones del panel siguen RES-25: rutas, lógica, datos y vistas. Las vistas quedan para la fase de interfaz.
+Las secciones del panel siguen RES-25: rutas, lógica, datos y vistas. Las vistas se describen en `interfaz.md`.
 
 **Código repetido:** la conexión a MQTT o a SQLite se repite en cada módulo a propósito. Son pocas líneas, y compartirlas haría que un error en ellas afectara a todos.
 
@@ -159,7 +160,7 @@ Formato provisional para el simulador, versión `formato = 0`. El definitivo que
 
 - **Cabecera del lote:** formato, secuencia, número de paquetes y número de subportadoras.
 - **Cada paquete:** instante relativo de la placa, potencia (RSSI) y, por subportadora, parte imaginaria y real en un byte con signo cada una.
-- **Tamaño:** alrededor de un segundo por lote en `captura.db`. Para el laboratorio se necesitan lotes de 250 ms como máximo, o no se cumpliría RNF-26; `captura` los agrupa al guardarlos.
+- **Tamaño:** 250 ms por lote como máximo, o el laboratorio no cumpliría RNF-26. `captura` los guarda tal como llegan, sin agruparlos: así la secuencia de cada uno permite contar los perdidos.
 
 ### 4.5. Seguridad del broker
 
@@ -198,7 +199,8 @@ Formato provisional para el simulador, versión `formato = 0`. El definitivo que
 | Sin movimiento | `motion = OFF` | Cierra el evento con `normal` |
 | Con movimiento | `motion = ON` | Abre un evento si no hay otro |
 
-- **Falta de lecturas:** si un sensor conectado pasa 10 s sin enviar puntuación, su movimiento pasa a desconocido. Cubre el caso de una placa conectada pero sin CSI utilizable.
+- **Falta de lecturas:** si un sensor conectado pasa 10 s sin enviar puntuación, su movimiento pasa a desconocido y se registra como una desconexión. Cubre el caso de una placa conectada pero sin CSI utilizable.
+- **Tiempo parada:** al arrancar, si lo último guardado tiene 10 s o más, se registra una desconexión en ese instante. Sin ella, el histórico lo mostraría como un rato tranquilo.
 - **Mensajes retenidos:** se aplica la tabla de `base_datos.md`, sección 5.
 - **Base bloqueada:** la cola conserva todos los eventos durante al menos 60 s (RNF-07). Si crece demasiado, primero se descartan actualizaciones de puntuación, nunca inicios ni cierres.
 - **Reinicio:** al arrancar se leen los eventos en curso de la base, para continuarlos o cerrarlos.
@@ -273,6 +275,7 @@ Los algoritmos de intensidad, caídas y conteo quedan `[por definir]` hasta tene
 
 - El servidor envía los cambios con *Server-Sent Events*: solo hace falta un sentido, y el navegador reconecta solo.
 - `estado` consulta `eventos.db` una vez por segundo, suficiente para RNF-01.
+- Lo guardado caduca: si `ingesta` lleva 15 s sin actualizar un sensor (5 min si estaba calibrando), se muestra «Sin datos».
 - `laboratorio` recibe los datos por MQTT y los envía agrupados, al menos 4 veces por segundo (RNF-26).
 - Si un navegador va lento, se descartan sus datos antiguos. Nunca se frena a los demás.
 
@@ -339,7 +342,7 @@ Primero todo el backend, comprobado con el simulador y sin interfaz:
 5. `captura` y `analisis` con el algoritmo de movimiento.
 6. `panel`: `laboratorio`, `sesiones`, `estado`, `historico` y `salud`, solo la API.
 
-**Después, la interfaz.** Se especificará partiendo de los prototipos de `stitch/`. Hasta entonces quedan sin decidir la tecnología de las vistas, las gráficas y la adaptación al móvil. Los criterios de aceptación que hablan de lo que se *muestra* se comprueban en esa fase; mientras tanto se comprueba lo que devuelve la API.
+**Después, la interfaz,** en el orden de `interfaz.md`, sección 5.3. Los criterios de aceptación que hablan de lo que se *muestra* se comprueban en esa fase; mientras tanto se comprueba lo que devuelve la API.
 
 ---
 
@@ -351,4 +354,4 @@ Primero todo el backend, comprobado con el simulador y sin interfaz:
 | Formato definitivo del CSI | Con la placa #3 (0.3.0) |
 | Algoritmos de intensidad, caídas y conteo | Con sesiones reales |
 | Servicio de notificaciones y habitación en las alertas | 1.3.0 |
-| Interfaz web y móvil | Al terminar el backend |
+| Tiempo máximo de una calibración antes de mostrar «Sin datos» | Con la primera placa (0.1.0) |
