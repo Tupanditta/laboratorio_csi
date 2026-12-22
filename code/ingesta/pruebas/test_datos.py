@@ -18,6 +18,7 @@ from ingesta.logica import (
     Lectura,
     Motivo,
     SensorGuardado,
+    UmbralCambiado,
 )
 
 ESPECIFICACION = Path(__file__).resolve().parents[3] / "especificacion" / "base_datos.md"
@@ -183,7 +184,7 @@ def test_limpia_al_arrancar_y_no_guarda_lecturas(almacen, ruta):
     almacen.aplicar([abierto(1), cerrado(1)])
     escritor = Escritor(almacen, 1, lambda: DIA_MS + 201)
     escritor.start()
-    escritor.guardar([Lectura("s", 0, 1, 0.1, None, None)])
+    escritor.guardar([Lectura("s", 0, 1, 0.1, None, None), UmbralCambiado("s", 0.5)])
     limite = time.monotonic() + 5
     while consultar(ruta, "SELECT * FROM evento_movimiento") and time.monotonic() < limite:
         time.sleep(0.02)

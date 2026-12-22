@@ -139,6 +139,10 @@ def test_grabar_no_pierde_datos_ni_cambia_los_eventos(crear):
     assert con.eventos() == sin.eventos() != []
 
     assert con.consultar("captura.db", "SELECT estado FROM sesion") == [("completa",)]
+    # La configuración de ESPectre también queda guardada (RF-14).
+    assert con.consultar("captura.db", "SELECT nombre, parametros FROM sesion_algoritmo") == [
+        ("espectre", '{"umbral":0.5}')
+    ]
     for tabla in ("lectura", "lote_csi"):
         ((total, ultima),) = con.consultar(
             "captura.db", f"SELECT count(*), max(secuencia) FROM {tabla}"

@@ -14,6 +14,7 @@ from ingesta.logica import (
     EventoCerrado,
     Lectura,
     Motivo,
+    UmbralCambiado,
 )
 
 ID = "6f0d6c1e-3b0a-4a57-9d6e-1f2a3b4c5d6e"
@@ -72,6 +73,9 @@ def test_publicaciones():
     assert (inicio.mensaje.tipo, fin.mensaje.tipo) == ("inicio", "fin")
     assert (fin.mensaje.instante, fin.mensaje.puntuacion_max) == (9, 0.6)
     assert salida.salud(EstadoModulo.CAIDO, 5).retenido
+    config = salida.publicacion(UmbralCambiado("s", 0.5))
+    assert (config.tema, config.retenido) == ("lab/v1/algoritmo/espectre/config/s", True)
+    assert config.mensaje.parametros == {"umbral": 0.5}
 
 
 def test_lo_que_solo_se_guarda_no_se_publica():
