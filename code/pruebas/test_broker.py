@@ -27,6 +27,8 @@ def test_rechaza_conexiones_sin_credenciales_validas(conectar, usuario, clave):
         ("captura", "lab/v1/captura/estado", True),
         ("captura", "lab/v1/captura/orden", False),
         ("captura", "lab/v1/sensor/c6-3/lectura", False),
+        ("analisis", "lab/v1/algoritmo/movimiento/traza/c6-3", True),
+        ("analisis", "lab/v1/sensor/c6-3/evento", False),
         ("panel", "lab/v1/captura/orden", True),
         ("panel", "lab/v1/sensor/c6-1/estado", False),
     ],

@@ -1,4 +1,4 @@
-"""Grabar con todo en marcha: simulador → broker → ingesta y captura → captura.db (CU-08)."""
+"""Todo en marcha: simulador → broker → ingesta, captura y análisis → captura.db (CU-08)."""
 
 import json
 import os
@@ -12,9 +12,11 @@ from pathlib import Path
 
 import pytest
 
+from analisis.movimiento import Parametros
+from analisis.sesion import analizar
 from contratos import temas
 from contratos.csi import decodificar
-from contratos.mensajes import EstadoCaptura, RespuestaCaptura
+from contratos.mensajes import EstadoCaptura, RespuestaCaptura, TrazaAlgoritmo
 
 pytestmark = pytest.mark.integracion
 CODE = Path(__file__).resolve().parents[1]
@@ -144,6 +146,60 @@ def test_grabar_no_pierde_datos_ni_cambia_los_eventos(crear):
         assert total == ultima + 1 > 200, tabla
     filas = con.consultar("captura.db", "SELECT num_paquetes, datos FROM lote_csi")
     assert all(len(decodificar(datos).paquetes) == cuantos for cuantos, datos in filas)
+
+
+def test_analisis_en_vivo_y_sobre_la_sesion(crear):
+    """RF-30 y RES-27: la misma señal da los mismos resultados en vivo y grabada."""
+    laboratorio = crear("analisis")
+    laboratorio.panel.suscribir("lab/v1/algoritmo/#")
+    laboratorio.panel.suscribir("lab/v1/salud/analisis")
+    modulos = [laboratorio.lanzar(m) for m in ("ingesta", "captura", "analisis")]
+    simulador = laboratorio.simular(80)
+    sesion = laboratorio.iniciar()
+    assert simulador.wait(30) == 0
+    time.sleep(0.5)
+    config = temas.config_algoritmo("movimiento", "sim-lab")
+    trazas = [
+        TrazaAlgoritmo.model_validate_json(v)
+        for v in laboratorio.panel.valores(temas.traza_algoritmo("movimiento", "sim-lab"))
+    ]
+    laboratorio.ordenar("detener", sesion_id=sesion)
+
+    guardados = laboratorio.consultar(
+        "captura.db",
+        """SELECT r.instante, r.conclusion, r.pasos, a.nombre, a.parametros
+           FROM resultado r JOIN sesion_algoritmo a ON a.id = r.algoritmo_id ORDER BY r.id""",
+    )
+    assert {conclusion for _, conclusion, *_ in guardados} == {"movimiento", "sin_movimiento"}
+    assert {nombre for *_, nombre, _ in guardados} == {"movimiento"}
+    assert all("umbral" in json.loads(parametros) for *_, parametros in guardados)
+    # Todo lo guardado es exactamente lo publicado, en el mismo orden.
+    publicadas = [(t.instante, t.conclusion) for t in trazas]
+    grabadas = [(instante, conclusion) for instante, conclusion, *_ in guardados]
+    assert publicadas[-len(grabadas) :] == grabadas
+
+    # Al repetirlo sobre la sesión, solo faltan las primeras evaluaciones: la ventana se
+    # llena de nuevo.
+    filas = laboratorio.consultar(
+        "captura.db", "SELECT sensor_id, recibido_en, datos FROM lote_csi ORDER BY secuencia"
+    )
+    resumenes, _, ilegibles = analizar(filas, Parametros())
+    en_vivo = [json.loads(pasos)[4]["valor"] for _, _, pasos, *_ in guardados]
+    assert ilegibles == 0 and len(resumenes) > 200
+    assert list(resumenes[4:]) == en_vivo[-len(resumenes) + 4 :]
+    orden = [sys.executable, "-m", "analisis.sesion", str(sesion)]
+    texto = subprocess.run(
+        orden, cwd=CODE, env=laboratorio.entorno, capture_output=True, text=True, check=True
+    ).stdout
+    assert "sim-lab" in texto and "umbral propuesto" in texto
+
+    # El experimento no crea eventos (RES-29) y, al pararse, deja de constar como disponible.
+    assert {s for (s,) in laboratorio.consultar(
+        "eventos.db", "SELECT DISTINCT sensor_id FROM evento_movimiento")} == {"sim-1"}  # fmt: skip
+    for modulo in reversed(modulos):
+        parar(modulo)
+    assert laboratorio.panel.esperar(config, "")
+    assert '"caido"' in laboratorio.panel.valores(temas.salud("analisis"))[-1]
 
 
 def test_un_corte_brusco_conserva_lo_recibido(crear):
