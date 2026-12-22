@@ -6,6 +6,9 @@ versiones.md
 *.db
 *.db-*
 
+# Archivos que genera Python
+__pycache__/
+
 # Archivos y carpetas que empiezan por punto
 .*
 !.gitignore
