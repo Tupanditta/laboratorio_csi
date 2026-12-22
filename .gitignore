@@ -1,6 +1,11 @@
 inicio.md
 ideas.md
 versiones.md
+
+# Bases de datos SQLite y sus archivos auxiliares (-wal, -shm, -journal)
+*.db
+*.db-*
+
 # Archivos y carpetas que empiezan por punto
 .*
 !.gitignore
