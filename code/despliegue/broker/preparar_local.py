@@ -7,6 +7,7 @@ Crea `code/.local/broker/` (configuración y contraseñas cifradas) y `code/.env
 import argparse
 import os
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -59,7 +60,11 @@ def preparar(carpeta: Path, env: Path, puerto: int = PUERTO) -> dict[str, str]:
         f"LAB_MQTT_CLAVE_{usuario.upper().replace('-', '_')}={clave}\n"
         for usuario, clave in claves.items()
     )
-    _escribir_privado(env, f"LAB_MQTT_HOST=127.0.0.1\nLAB_MQTT_PUERTO={puerto}\n{variables}")
+    datos = shlex.quote(str(carpeta.resolve().parent / "datos"))
+    _escribir_privado(
+        env,
+        f"LAB_MQTT_HOST=127.0.0.1\nLAB_MQTT_PUERTO={puerto}\nLAB_DIR_DATOS={datos}\n{variables}",
+    )
     return claves
 
 
