@@ -116,7 +116,27 @@ def test_sin_lecturas_pasa_a_desconocido_y_se_recupera():
     b.leer(1)
     assert b.de_tipo(EventoAbierto)[-1].estimado is True
     assert b.estado == (True, False, True)
-    assert b.incidencias == [Incidencia.CONECTADO]
+    # El corte queda registrado una vez, para que no parezca una habitación tranquila.
+    assert b.incidencias == [
+        Incidencia.CONECTADO,
+        Incidencia.DESCONECTADO,
+        Incidencia.CONECTADO,
+    ]
+
+
+def test_sin_lecturas_y_despues_sin_conexion_es_un_solo_corte():
+    b = Banco().lista().esperar(10_000).esperar(10_000).recibir(Campo.CONEXION, False)
+    b.recibir(Campo.CONEXION, True)
+    assert b.incidencias == [
+        Incidencia.CONECTADO,
+        Incidencia.DESCONECTADO,
+        Incidencia.CONECTADO,
+    ]
+
+
+def test_sin_lecturas_se_recupera_con_un_aviso_de_movimiento():
+    b = Banco().lista().esperar(10_000).recibir(Campo.MOVIMIENTO, False)
+    assert b.incidencias[-1] is Incidencia.CONECTADO
 
 
 def test_la_calibracion_no_cuenta_como_falta_de_lecturas():
@@ -191,6 +211,36 @@ def test_un_mensaje_nuevo_aplica_antes_los_retenidos():
 
 def test_al_reiniciar_no_se_repiten_incidencias():
     assert con_retenidos(EN_CURSO, True).incidencias == []
+
+
+@pytest.mark.parametrize("movimiento", [True, False])
+def test_el_tiempo_parada_queda_registrado(movimiento):
+    guardado = SensorGuardado("s", True, False, 400_000, movimiento=movimiento)
+    b = con_retenidos(guardado, movimiento)
+    assert b.de_tipo(IncidenciaRegistrada) == [
+        IncidenciaRegistrada("s", Incidencia.DESCONECTADO, 400_000),
+        IncidenciaRegistrada("s", Incidencia.CONECTADO, 1_000_500),
+    ]
+
+
+@pytest.mark.parametrize(
+    "guardado",
+    [
+        SensorGuardado("s", True, False, 991_000, movimiento=False),  # Un reinicio corto.
+        SensorGuardado("s", True, None, 400_000),  # La de laboratorio no envía lecturas.
+        SensorGuardado("s", True, False, 2_000_000, movimiento=False),  # Reloj atrasado.
+    ],
+)
+def test_no_se_inventan_cortes_al_reiniciar(guardado):
+    assert con_retenidos(guardado, None).incidencias == []
+
+
+def test_reiniciar_durante_un_corte_no_lo_repite():
+    guardado = SensorGuardado("s", True, False, 400_000, conexion_registrada=False)
+    b = Banco([guardado]).esperar(5_000)
+    assert b.incidencias == []
+    b.recibir(Campo.CONEXION, True)
+    assert b.incidencias == [Incidencia.CONECTADO]
 
 
 def test_al_reiniciar_la_media_conserva_su_peso():

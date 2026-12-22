@@ -59,6 +59,10 @@ class ErrorDeEsquema(Exception):
     pass
 
 
+def _booleano(valor: int | None) -> bool | None:
+    return None if valor is None else bool(valor)
+
+
 class Almacen:
     """Una conexión a la base. La puede usar otro hilo, pero nunca dos a la vez."""
 
@@ -104,7 +108,11 @@ class Almacen:
         filas = self._db.execute(
             """SELECT s.sensor_id, coalesce(e.conectado, 0), e.calibrando,
                       coalesce(e.actualizado_en, m.inicio),
-                      m.id, coalesce(m.inicio, 0), m.puntuacion_media, m.puntuacion_max
+                      m.id, coalesce(m.inicio, 0), m.puntuacion_media, m.puntuacion_max,
+                      e.movimiento,
+                      (SELECT tipo = 'conectado' FROM evento_sensor
+                       WHERE sensor_id = s.sensor_id AND tipo IN ('conectado', 'desconectado')
+                       ORDER BY instante DESC, id DESC LIMIT 1)
                FROM (SELECT sensor_id FROM estado_sensor
                      UNION SELECT sensor_id FROM evento_movimiento WHERE fin IS NULL) s
                LEFT JOIN estado_sensor e ON e.sensor_id = s.sensor_id
@@ -112,9 +120,12 @@ class Almacen:
                ORDER BY s.sensor_id"""
         ).fetchall()
         return [
-            SensorGuardado(sensor, bool(conectado), None if cal is None else bool(cal), *resto)
-            for sensor, conectado, cal, *resto in filas
-        ]
+            SensorGuardado(
+                sensor, bool(conectado), _booleano(calibrando), *resto,
+                _booleano(movimiento), _booleano(registrada),
+            )
+            for sensor, conectado, calibrando, *resto, movimiento, registrada in filas
+        ]  # fmt: skip
 
     def aplicar(self, cambios: Iterable[Cambio]) -> None:
         """Guarda todos los cambios o ninguno. Repetirlos no duplica eventos."""

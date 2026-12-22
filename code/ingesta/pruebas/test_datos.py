@@ -75,9 +75,23 @@ def test_guardar_y_cargar(almacen):
         ]
     )
     assert almacen.cargar() == [
-        SensorGuardado("s", True, False, 150, "e1", 100, 0.5, 0.7),
-        SensorGuardado("t", False, None, 160),
+        SensorGuardado("s", True, False, 150, "e1", 100, 0.5, 0.7, True),
+        SensorGuardado("t", False, None, 160, conexion_registrada=False),
     ]
+
+
+def test_carga_la_ultima_conexion_registrada(almacen):
+    """Un sensor puede constar conectado y llevar un rato sin enviar lecturas."""
+    almacen.aplicar(
+        [
+            EstadoCambiado("s", True, False, None, None, 300),
+            IncidenciaRegistrada("s", Incidencia.CONECTADO, 100),
+            IncidenciaRegistrada("s", Incidencia.DESCONECTADO, 200),
+            IncidenciaRegistrada("s", Incidencia.CALIBRACION_FIN, 250),
+        ]
+    )
+    (guardado,) = almacen.cargar()
+    assert (guardado.conectado, guardado.conexion_registrada) == (True, False)
 
 
 def test_carga_un_evento_en_curso_aunque_falte_el_estado(almacen):
