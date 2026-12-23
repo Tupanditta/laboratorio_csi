@@ -186,6 +186,12 @@ El **origen** indica la versión de la hoja de ruta en la que se entrega cada re
 - **Origen:** Usuario; hoja de ruta, versión 0.3.0
 - **Estado:** Confirmado
 
+### RF-31. Organizar sesiones en carpetas
+- **Descripción:** El sistema debe permitir que el administrador agrupe las sesiones en carpetas, con cada sesión en ninguna, una o varias a la vez, para encontrar juntas las que estudia juntas.
+- **Prioridad:** Media
+- **Origen:** Usuario
+- **Estado:** Confirmado
+
 ## Requisitos no funcionales
 
 ### RNF-01. Latencia del panel

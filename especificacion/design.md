@@ -144,13 +144,14 @@ La placa #3 usa el mismo tema `status` y los mismos valores que ESPHome. Así `i
 | `lab/v1/algoritmo/<nombre>/config/<id>` | `analisis`; `ingesta` para ESPectre | `panel`, `captura` | 1 | Sí | `version`, `parametros`, lista de pasos con su nombre y explicación |
 | `lab/v1/algoritmo/<nombre>/traza/<id>` | `analisis` | `panel`, `captura` | 0 | No | `version`, `instante`, `pasos`, `conclusion`, `desde` |
 | `lab/v1/caida` | `analisis` | `alertas` | 1 | No | `caida_id`, `sensor_id`, `habitacion`, `instante` |
-| `lab/v1/captura/orden` | `panel` | `captura` | 1 | No | `orden_id`, `accion` (iniciar, detener, corregir, eliminar), datos |
-| `lab/v1/captura/respuesta` | `captura` | `panel` | 1 | No | `orden_id`, `correcta`, `error`, `sesion_id` |
+| `lab/v1/captura/orden` | `panel` | `captura` | 1 | No | `orden_id`, `accion` (`iniciar`, `detener`, `corregir`, `eliminar`, `crear_carpeta`, `renombrar_carpeta`, `eliminar_carpeta`, `organizar`), datos |
+| `lab/v1/captura/respuesta` | `captura` | `panel` | 1 | No | `orden_id`, `correcta`, `error`, `sesion_id` o `carpeta_id` |
 | `lab/v1/captura/estado` | `captura` | `panel` | 1 | Sí | `sesion_id` en curso o nulo, `inicio`, recibidos, perdidos |
 | `lab/v1/salud/<modulo>` | Cada módulo | `panel` | 1 | Sí | `estado`, `version`, `instante` |
 
 - **Salud:** cada módulo publica `funciona` al conectar y cada 10 s. Su testamento MQTT (*last will*) publica `caido`. Si el mensaje tiene más de 30 s, el panel también lo muestra como «Caído»: así se detecta un proceso bloqueado.
 - **Órdenes de grabación:** el panel espera 5 s la respuesta; si no llega, indica que `captura` no está disponible. Repetir un `orden_id` no repite la acción.
+- **Organizar en carpetas:** la orden indica solo en qué carpetas se meten las sesiones y de cuáles se sacan, no la lista completa. Así dos ventanas abiertas a la vez no deshacen los cambios de la otra. Se aplica entera o no se aplica.
 - **Configuración para una sesión:** la orden de iniciar incluye la antena, el modo, la distancia y la habitación de cada sensor. Así `captura` no necesita leer `casa.db`.
 - **Caídas:** `alertas` usa una sesión MQTT persistente, para recibir al arrancar las que ocurrieron mientras estaba parado. El origen de `habitacion` en este mensaje queda `[por definir]` en la 1.3.0, porque `analisis` no lee `casa.db`.
 

@@ -50,7 +50,7 @@ Límites que deben respetar el diseño, la implementación y el despliegue. Los 
 | `historico` | Eventos pasados | `casa.db`, `eventos.db`, `analisis.db` | — | CU-04 | 1.0.0 |
 | `salud` | Estado de módulos y sensores | MQTT interno, `eventos.db`, `alertas.db` | — | CU-07 | 1.0.0 |
 | `laboratorio` | Lecturas, pasos y conclusiones en vivo | MQTT interno | — | CU-15 | 0.3.0 |
-| `sesiones` | Grabar, etiquetar, revisar y comparar sesiones | `captura.db`, MQTT interno | Órdenes a `captura` | CU-08, CU-09 | 0.3.0 |
+| `sesiones` | Grabar, etiquetar, organizar, revisar y comparar sesiones | `captura.db`, MQTT interno | Órdenes a `captura` | CU-08, CU-09 | 0.3.0 |
 | `mapa` | Estado sobre el plano 2D | Mediante `comun`; `casa.db` | — | CU-10 | 1.2.0 |
 | `personas` | Estimación del número de personas | `analisis.db` | — | CU-12 | 1.4.0 |
 
@@ -70,7 +70,7 @@ Límites que deben respetar el diseño, la implementación y el despliegue. Los 
 - **RES-31. Interfaz sin recursos externos:** Las páginas del panel no cargan nada de otros servidores: el código, las letras, los iconos y los estilos se sirven desde el propio panel.
 - **RES-20. Datos fuera del repositorio:** Los archivos de base de datos, las capturas y las copias de seguridad no se suben a Git.
 
-- **RES-30. Etiquetas sin nombres:** Las etiquetas, los nombres y las notas de las sesiones describen la situación («una persona andando»), nunca a la persona.
+- **RES-30. Etiquetas sin nombres:** Las etiquetas, los nombres y las notas de las sesiones, y los nombres de las carpetas, describen la situación («una persona andando»), nunca a la persona.
 
 ## Restricciones de conectividad y despliegue
 

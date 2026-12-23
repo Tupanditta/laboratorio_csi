@@ -168,7 +168,14 @@ En las páginas en directo, si pasan 10 s sin recibir nada, se trata como un cor
 
 ### 4.2. Sesiones (CU-08 y CU-09)
 
-**Lista:** nombre, fecha, duración, estado (en curso, completa o interrumpida) y etiquetas. Se filtra por etiquetas, y se eligen dos para compararlas. En el móvil, cada sesión es una tarjeta.
+**Lista:** nombre, fecha, duración, estado (en curso, completa o interrumpida), etiquetas y carpetas. Se filtra por carpeta y por etiquetas, a la vez si se quiere. Se pueden elegir varias sesiones para guardarlas en carpetas; con dos exactas, también compararlas. En el móvil, cada sesión es una tarjeta.
+
+**Carpetas:** a la izquierda de la lista; en el móvil, en una fila encima.
+
+- «Todas», cada carpeta y «Sin carpeta», con su número de sesiones. La elegida queda en la dirección de la página.
+- Una sesión puede estar en varias. No hay carpetas dentro de carpetas ni nombres repetidos.
+- El botón «Carpetas», en la lista y en el detalle, muestra las carpetas con casillas y permite crear una. Si solo algunas de las sesiones elegidas están en una carpeta, su casilla aparece a medias y no cambia mientras no se toque.
+- Dentro de una carpeta se le puede cambiar el nombre o eliminarla. La confirmación aclara que las sesiones se conservan.
 
 **Nueva sesión:**
 
@@ -179,13 +186,14 @@ En las páginas en directo, si pasan 10 s sin recibir nada, se trata como un cor
 | Configuración | Etiquetas opcionales |
 | Sensores | Los registrados y activos, con su habitación y su antena. Al menos uno, conectado |
 | Modo y distancia al router | Por sensor. La distancia es opcional |
+| Carpetas | Opcionales. Si se entra desde una carpeta, viene marcada. No aparece si no hay ninguna |
 | Notas | Opcionales |
 
 - Se recuerda que los textos describen la situación, nunca a la persona (RES-30).
 - Si no se elige un sensor de laboratorio, se avisa de que la sesión no tendrá la señal en bruto.
 - Mientras se graba se ven la duración y los datos recibidos y perdidos. Si `analisis` no funciona, se avisa de que faltan sus resultados.
 
-**Detalle:** la configuración y los datos recibidos y perdidos. Debajo, las mismas cuatro etapas del laboratorio sobre una línea de tiempo con cursor: al moverlo se ven los valores de ese instante. Los datos perdidos se ven como huecos, sin unirlos con una línea. Permite corregir los datos descriptivos y eliminar la sesión, con confirmación.
+**Detalle:** las carpetas, la configuración y los datos recibidos y perdidos. Debajo, las mismas cuatro etapas del laboratorio sobre una línea de tiempo con cursor: al moverlo se ven los valores de ese instante. Los datos perdidos se ven como huecos, sin unirlos con una línea. Permite corregir los datos descriptivos y eliminar la sesión, con confirmación.
 
 **Comparación:** dos sesiones alineadas desde su inicio, una debajo de otra y con la misma escala. Encima, las diferencias de etiquetas, sensores y algoritmos. Si las versiones son distintas, se avisa de que las puntuaciones pueden no ser comparables.
 
@@ -233,7 +241,7 @@ panel/
 | Cabecera `Content-Security-Policy` que solo admita recursos propios | Impedir que se ejecute código ajeno (RES-31) |
 
 - Sin sesión solo se sirven la página de entrada y los recursos que necesita (RNF-20). Las páginas y el código de cada sección exigen su papel, igual que su API.
-- Las rutas de datos ya existen y no cambian.
+- Las rutas de datos ya existen. Se añaden la de la grabación en curso (`/api/sesiones/grabacion`) y las de las carpetas (`/api/sesiones/carpetas`).
 
 ### 5.3. Orden
 
