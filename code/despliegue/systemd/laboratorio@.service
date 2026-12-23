@@ -1,0 +1,53 @@
+# Un servicio por módulo: laboratorio@ingesta, laboratorio@captura, laboratorio@analisis
+# y laboratorio@panel (design.md, sección 11).
+[Unit]
+Description=Laboratorio CSI: %i
+# Solo ordena el arranque: si falta el broker, el módulo arranca igual y reintenta.
+After=network.target mosquitto.service
+PartOf=laboratorio.target
+# Sin límite de intentos (RNF-03).
+StartLimitIntervalSec=0
+
+[Service]
+User=laboratorio
+Group=laboratorio
+WorkingDirectory=/opt/laboratorio-csi/actual
+Environment=LAB_MQTT_HOST=127.0.0.1 LAB_MQTT_PUERTO=1883 LAB_DIR_DATOS=/var/lib/laboratorio-csi
+EnvironmentFile=/etc/laboratorio-csi/ajustes.env
+# Cada módulo recibe solo su contraseña.
+EnvironmentFile=/etc/laboratorio-csi/%i.env
+ExecStart=/opt/laboratorio-csi/actual/.venv/bin/python -m %i
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+
+# Los archivos que crea solo los puede leer su usuario.
+UMask=0077
+StateDirectory=laboratorio-csi
+StateDirectoryMode=0700
+
+# Solo puede escribir en su carpeta de datos y hablar con este ordenador.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=laboratorio.target

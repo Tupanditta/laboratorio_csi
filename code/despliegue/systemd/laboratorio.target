@@ -1,0 +1,6 @@
+# Arranca o para todos los módulos a la vez.
+[Unit]
+Description=Laboratorio CSI
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Laboratorio CSI: copia diaria
+
+[Timer]
+OnCalendar=*-*-* 04:00
+# Si el servidor estaba apagado, la hace al encenderse.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
