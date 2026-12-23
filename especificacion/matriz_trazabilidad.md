@@ -34,6 +34,7 @@ Relación de los requisitos y las restricciones con los casos de uso. Debe coinc
 | RF-28 |   |   |   |   |   |   |   | X | X |   |   |   |   |   |   |
 | RF-29 |   |   |   |   |   |   |   |   | X |   |   |   |   |   |   |
 | RF-30 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | X |
+| RF-31 |   |   |   |   |   |   |   | X | X |   |   |   |   |   |   |
 | RNF-01 |   |   | X |   |   |   |   |   |   | X |   |   |   |   |   |
 | RNF-02 | X |   |   |   |   | X | X |   |   |   |   |   |   |   |   |
 | RNF-03 | X |   |   |   |   |   | X |   |   |   |   |   |   |   |   |
