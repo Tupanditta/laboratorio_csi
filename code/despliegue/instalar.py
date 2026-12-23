@@ -83,6 +83,10 @@ class Rutas:
         return self.raiz / "etc/mosquitto/conf.d/laboratorio-csi.conf"
 
     @property
+    def apparmor(self) -> Path:
+        return self.raiz / "etc/apparmor.d"
+
+    @property
     def systemd(self) -> Path:
         return self.raiz / "etc/systemd/system"
 
@@ -292,6 +296,26 @@ def configurar_broker(
     rutas.broker_conf.chmod(0o644)
 
 
+def permitir_en_apparmor(rutas: Rutas) -> Path | None:
+    """Deja que Mosquitto lea sus contraseñas y permisos. Devuelve el perfil que hay que recargar.
+
+    Las versiones recientes de Ubuntu traen un perfil de AppArmor que limita qué puede leer.
+    Se amplía en `local/`, el sitio previsto para ello, conservando lo que ya hubiera.
+    """
+    perfil = rutas.apparmor / "mosquitto"
+    if not perfil.exists():
+        return None
+    regla = f"{rutas.broker}/* r,"
+    propio = rutas.apparmor / "local/mosquitto"
+    texto = _leer(propio) or ""
+    if regla not in texto.splitlines():
+        propio.parent.mkdir(exist_ok=True)
+        separacion = "\n" if texto and not texto.endswith("\n") else ""
+        propio.write_text(f"{texto}{separacion}{regla}\n", encoding="utf-8")
+        propio.chmod(0o644)
+    return perfil
+
+
 def instalar_servicios(rutas: Rutas) -> None:
     """Copia los archivos de systemd."""
     rutas.systemd.mkdir(parents=True, exist_ok=True)
@@ -330,6 +354,8 @@ def instalar(rutas: Rutas, origen: str | None, ip_lan: str | None, renovar: bool
     claves = guardar_claves(rutas, renovar)
     configurar_broker(rutas, claves, leer_variables(ajustes)[IP_LAN])
     ejecutar("chown", "-R", "mosquitto:mosquitto", rutas.broker)
+    if perfil := permitir_en_apparmor(rutas):
+        ejecutar("apparmor_parser", "-r", perfil)
     instalar_servicios(rutas)
     activar_version(rutas, version)
 
