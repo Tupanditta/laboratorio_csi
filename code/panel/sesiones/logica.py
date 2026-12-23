@@ -8,11 +8,15 @@ from uuid import uuid4
 from contratos.csi import LoteInvalido, decodificar
 from contratos.mensajes import (
     CorregirSesion,
+    CrearCarpeta,
     DetenerSesion,
+    EliminarCarpeta,
     EliminarSesion,
     Etiqueta,
     IniciarSesion,
     Modo,
+    OrganizarSesiones,
+    RenombrarCarpeta,
     SensorSesion,
 )
 from panel.comun.casa import SensorDeCasa
@@ -57,8 +61,11 @@ class Sesiones:
 
     # --- Consultar ---
 
-    def lista(self, etiquetas: Sequence[int]) -> dict:
-        return {"sesiones": self._archivo.sesiones(etiquetas), "grabacion": self._grabacion()}
+    def lista(
+        self, etiquetas: Sequence[int], carpeta: int | None = None, sin_carpeta: bool = False
+    ) -> dict:
+        sesiones = self._archivo.sesiones(etiquetas, carpeta, sin_carpeta)
+        return {"sesiones": sesiones, "grabacion": self._grabacion()}
 
     def grabacion(self) -> dict:
         """Si se puede grabar y qué se está grabando, sin leer toda la lista."""
@@ -135,7 +142,8 @@ class Sesiones:
         notas: str | None,
         etiquetas: Sequence[Etiqueta],
         elegidos: Sequence[SensorElegido],
-    ) -> int:
+        carpetas: Sequence[int] = (),
+    ) -> int | None:
         registrados = self._sensores()
         sensores = []
         for elegido in elegidos:
@@ -158,8 +166,9 @@ class Sesiones:
                 notas=notas,
                 etiquetas=tuple(etiquetas),
                 sensores=tuple(sensores),
+                carpetas=tuple(carpetas),
             )
-        )
+        ).sesion_id
 
     def detener(self, sesion_id: int) -> None:
         self._grabadora.ordenar(DetenerSesion(orden_id=uuid4(), sesion_id=sesion_id))
@@ -181,6 +190,34 @@ class Sesiones:
     def eliminar(self, sesion_id: int) -> None:
         self.ver(sesion_id)
         self._grabadora.ordenar(EliminarSesion(orden_id=uuid4(), sesion_id=sesion_id))
+
+    # --- Carpetas ---
+
+    def carpetas(self) -> dict:
+        return self._archivo.carpetas()
+
+    def crear_carpeta(self, nombre: str) -> int | None:
+        return self._grabadora.ordenar(CrearCarpeta(orden_id=uuid4(), nombre=nombre)).carpeta_id
+
+    def renombrar_carpeta(self, carpeta_id: int, nombre: str) -> None:
+        self._grabadora.ordenar(
+            RenombrarCarpeta(orden_id=uuid4(), carpeta_id=carpeta_id, nombre=nombre)
+        )
+
+    def eliminar_carpeta(self, carpeta_id: int) -> None:
+        self._grabadora.ordenar(EliminarCarpeta(orden_id=uuid4(), carpeta_id=carpeta_id))
+
+    def organizar(
+        self, sesiones: Sequence[int], anadir: Sequence[int], quitar: Sequence[int]
+    ) -> None:
+        self._grabadora.ordenar(
+            OrganizarSesiones(
+                orden_id=uuid4(),
+                sesiones=tuple(sesiones),
+                anadir=tuple(anadir),
+                quitar=tuple(quitar),
+            )
+        )
 
 
 def diferencias(a: dict, b: dict) -> dict:

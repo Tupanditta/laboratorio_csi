@@ -51,7 +51,7 @@ def detener():
 
 
 def test_orden_aceptada_y_rechazada():
-    assert Broker({"correcta": True, "sesion_id": 3}).grabadora.ordenar(detener()) == 3
+    assert Broker({"correcta": True, "sesion_id": 3}).grabadora.ordenar(detener()).sesion_id == 3
     with pytest.raises(OrdenRechazada, match="no se graba"):
         Broker({"correcta": False, "error": "no se graba"}).grabadora.ordenar(detener())
 

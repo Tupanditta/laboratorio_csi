@@ -310,6 +310,75 @@ def test_sesiones(casa, navegador):
     v.correcta()
 
 
+def test_carpetas(casa, navegador):
+    laboratorio, api, origen = casa
+    situacion = {"nombre": "una persona andando", "tipo": "situacion"}
+    for nombre in ("Paseo por el salón", "Habitación en calma"):
+        datos = {"nombre": nombre, "etiquetas": [situacion], "sensores": [{"id": "sim-lab"}]}
+        sesion = esperar(lambda d=datos: (r := api.post("/api/sesiones", json=d)).is_success and r)
+        assert api.post(f"/api/sesiones/{sesion.json()['id']}/detener").is_success
+    v = Ventana(navegador, origen).entrar(ruta="/sesiones")
+    p = v.p
+    expect(p.locator(".lista li")).to_have_count(2)
+    for casilla in p.locator(".lista input").all():
+        casilla.check()
+    carpetas = p.get_by_role("navigation", name="Carpetas")
+    p.get_by_role("button", name="Carpetas", exact=True).click()
+    p.get_by_role("dialog").get_by_label("Nombre de la carpeta nueva").fill("Pruebas de antena")
+    p.get_by_role("dialog").get_by_role("button", name="Guardar").click()
+    carpetas.get_by_role("button", name="Nueva carpeta").click()
+    p.get_by_role("dialog").get_by_label("Nombre").fill("pruebas de ANTENA")
+    p.get_by_role("dialog").get_by_role("button", name="Guardar").click()
+    expect(p.get_by_role("dialog")).to_contain_text("Ya existe la carpeta")
+    p.get_by_role("dialog").get_by_label("Nombre").fill("Salón")
+    p.get_by_role("dialog").get_by_role("button", name="Guardar").click()
+    expect(p.get_by_text("Esta carpeta está vacía")).to_be_visible()
+    # Una sesión en dos carpetas a la vez.
+    carpetas.get_by_role("button", name="Todas").click()
+    p.get_by_role("checkbox", name="Paseo por el salón").check()
+    p.get_by_role("button", name="Carpetas", exact=True).click()
+    expect(p.get_by_role("dialog").get_by_label("Pruebas de antena")).to_be_checked()
+    p.get_by_role("dialog").get_by_label("Salón").check()
+    v.foto("sesiones-elegir-carpetas")
+    p.get_by_role("dialog").get_by_role("button", name="Guardar").click()
+    expect(carpetas.get_by_role("button", name="Salón 1")).to_be_visible()
+    v.foto("sesiones-carpetas")
+    carpetas.get_by_role("button", name="Pruebas de antena 2").click()
+    expect(p.get_by_role("heading", name="Pruebas de antena")).to_be_visible()
+    expect(p.locator(".lista li")).to_have_count(2)
+    assert "carpeta=1" in p.url
+    # Con una marcada a medias, guardar sin tocarla no cambia nada.
+    for casilla in p.locator(".lista input").all():
+        casilla.check()
+    p.get_by_role("button", name="Carpetas", exact=True).click()
+    a_medias = p.get_by_role("dialog").get_by_label("Salón")
+    assert a_medias.evaluate("n => n.indeterminate")
+    p.get_by_role("dialog").get_by_role("button", name="Guardar").click()
+    expect(carpetas.get_by_role("button", name="Salón 1")).to_be_visible()
+    v.foto("sesiones-carpeta")
+    # Eliminar la carpeta conserva las sesiones.
+    p.get_by_role("button", name="Eliminar carpeta").click()
+    p.get_by_role("dialog").get_by_role("button", name="Eliminar").click()
+    expect(carpetas.get_by_role("button", name="Todas 2")).to_be_visible()
+    expect(carpetas.get_by_role("button", name="Sin carpeta 1")).to_be_visible()
+    # Desde una carpeta, la sesión nueva ya la lleva elegida; desde su página se puede cambiar.
+    carpetas.get_by_role("button", name="Salón 1").click()
+    expect(p.locator(".lista li")).to_have_count(1)
+    p.get_by_role("link", name="Nueva sesión").click()
+    expect(p.get_by_role("group", name="Carpetas").get_by_label("Salón")).to_be_checked()
+    p.goto("/sesiones?sesion=1")
+    expect(p.locator(".en-carpeta")).to_have_text(["Salón"])
+    p.get_by_role("button", name="Carpetas", exact=True).click()
+    p.get_by_role("dialog").get_by_label("Salón").uncheck()
+    p.get_by_role("dialog").get_by_role("button", name="Guardar").click()
+    expect(p.locator(".en-carpeta")).to_have_count(0)
+
+    parar(laboratorio.procesos[1])  # `captura`
+    p.goto("/sesiones")
+    expect(p.get_by_role("button", name="Nueva carpeta")).to_be_disabled()
+    v.correcta()
+
+
 def test_estado_historico_y_salud(casa, navegador):
     laboratorio, _, origen = casa
     v = Ventana(navegador, origen).entrar(ruta="/estado")

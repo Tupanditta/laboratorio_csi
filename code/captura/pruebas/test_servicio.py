@@ -178,6 +178,24 @@ def test_corregir_y_eliminar(banco):
     assert banco.consultar("SELECT count(*) FROM sesion") == [(0,)]
 
 
+def test_carpetas(banco):
+    banco.arrancar()
+    salon = banco.ordenar("crear_carpeta", nombre="  Salón ").carpeta_id
+    assert "Ya existe" in banco.ordenar("crear_carpeta", nombre="salón").error
+    assert "en blanco" in banco.ordenar("crear_carpeta", nombre="  ").error
+    assert "carpeta" in banco.iniciar(carpetas=[99]).error
+    sesion = banco.iniciar(carpetas=[salon]).sesion_id
+    assert banco.consultar("SELECT * FROM sesion_carpeta") == [(salon, sesion)]
+    # Se puede organizar también mientras se graba.
+    assert banco.ordenar("organizar", sesiones=[sesion], quitar=[salon]).correcta
+    assert banco.consultar("SELECT * FROM sesion_carpeta") == []
+    renombrada = banco.ordenar("renombrar_carpeta", carpeta_id=salon, nombre="Pasillo")
+    assert renombrada.carpeta_id == salon
+    assert banco.consultar("SELECT nombre FROM carpeta") == [("Pasillo",)]
+    assert banco.ordenar("eliminar_carpeta", carpeta_id=salon).correcta
+    assert not banco.ordenar("eliminar_carpeta", carpeta_id=salon).correcta
+
+
 def test_repetir_una_orden_no_repite_la_accion(banco):
     banco.arrancar()
     orden_id = str(uuid.uuid4())

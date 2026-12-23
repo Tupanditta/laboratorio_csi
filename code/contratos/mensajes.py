@@ -106,6 +106,9 @@ class TrazaAlgoritmo(Mensaje):
 SesionId = Annotated[int, Field(ge=1, lt=2**63, strict=True)]
 NombreSesion = Annotated[str, Field(min_length=1, max_length=80)]
 Notas = Annotated[str, Field(max_length=2000)]
+CarpetaId = SesionId
+NombreCarpeta = Annotated[str, Field(min_length=1, max_length=60)]
+Carpetas = Annotated[tuple[CarpetaId, ...], Field(max_length=100)]
 
 
 class Antena(StrEnum):
@@ -143,6 +146,7 @@ class IniciarSesion(Mensaje):
     notas: Notas | None = None
     etiquetas: Annotated[tuple[Etiqueta, ...], Field(max_length=20)]
     sensores: Annotated[tuple[SensorSesion, ...], Field(min_length=1, max_length=20)]
+    carpetas: Carpetas = ()
 
 
 class DetenerSesion(Mensaje):
@@ -168,7 +172,47 @@ class EliminarSesion(Mensaje):
     sesion_id: SesionId
 
 
-OrdenCaptura = IniciarSesion | DetenerSesion | CorregirSesion | EliminarSesion
+class CrearCarpeta(Mensaje):
+    accion: Literal["crear_carpeta"] = "crear_carpeta"
+    orden_id: UUID
+    nombre: NombreCarpeta
+
+
+class RenombrarCarpeta(Mensaje):
+    accion: Literal["renombrar_carpeta"] = "renombrar_carpeta"
+    orden_id: UUID
+    carpeta_id: CarpetaId
+    nombre: NombreCarpeta
+
+
+class EliminarCarpeta(Mensaje):
+    """Las sesiones que contiene se conservan."""
+
+    accion: Literal["eliminar_carpeta"] = "eliminar_carpeta"
+    orden_id: UUID
+    carpeta_id: CarpetaId
+
+
+class OrganizarSesiones(Mensaje):
+    """Solo dice qué cambia: dos ventanas del panel no se deshacen los cambios una a otra."""
+
+    accion: Literal["organizar"] = "organizar"
+    orden_id: UUID
+    sesiones: Annotated[tuple[SesionId, ...], Field(min_length=1, max_length=1000)]
+    anadir: Carpetas = ()
+    quitar: Carpetas = ()
+
+
+OrdenCaptura = (
+    IniciarSesion
+    | DetenerSesion
+    | CorregirSesion
+    | EliminarSesion
+    | CrearCarpeta
+    | RenombrarCarpeta
+    | EliminarCarpeta
+    | OrganizarSesiones
+)
 orden_captura: TypeAdapter[OrdenCaptura] = TypeAdapter(
     Annotated[OrdenCaptura, Field(discriminator="accion")]
 )
@@ -179,6 +223,7 @@ class RespuestaCaptura(Mensaje):
     correcta: Booleano
     error: str | None = None
     sesion_id: SesionId | None = None
+    carpeta_id: CarpetaId | None = None
 
 
 class Recuento(Mensaje):

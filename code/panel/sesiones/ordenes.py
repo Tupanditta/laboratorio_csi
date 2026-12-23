@@ -82,8 +82,8 @@ class Grabadora:
         """None si no se sabe: lo último que dijo ya no es de fiar."""
         return self._estado if self.disponible else None
 
-    def ordenar(self, orden: OrdenCaptura) -> int:
-        """Envía la orden, espera la respuesta y devuelve el número de la sesión."""
+    def ordenar(self, orden: OrdenCaptura) -> RespuestaCaptura:
+        """Envía la orden y espera la respuesta, que solo se devuelve si es correcta."""
         futuro: Future[RespuestaCaptura] = Future()
         with self._cerrojo:
             self._esperando[orden.orden_id] = futuro
@@ -96,6 +96,6 @@ class Grabadora:
         finally:
             with self._cerrojo:
                 self._esperando.pop(orden.orden_id, None)
-        if not respuesta.correcta or respuesta.sesion_id is None:
+        if not respuesta.correcta:
             raise OrdenRechazada(respuesta.error or "No se ha podido cumplir la orden")
-        return respuesta.sesion_id
+        return respuesta

@@ -272,8 +272,60 @@ def test_migrar_hace_copia_y_si_falla_no_cambia_nada(almacen, monkeypatch):
     monkeypatch.setattr(datos, "MIGRACIONES", (*datos.MIGRACIONES, ("ESTO NO ES SQL",)))
     with pytest.raises(sqlite3.Error):
         Almacen(almacen._ruta)
-    assert consultar(almacen, "PRAGMA user_version") == [(1,)]
-    assert almacen._ruta.with_name("captura.db-copia-v1").exists()
+    assert consultar(almacen, "PRAGMA user_version") == [(2,)]
+    assert almacen._ruta.with_name("captura.db-copia-v2").exists()
+
+
+def test_la_version_1_se_actualiza_sin_perder_sesiones(tmp_path, monkeypatch):
+    todas = datos.MIGRACIONES
+    monkeypatch.setattr(datos, "MIGRACIONES", todas[:1])
+    ruta = tmp_path / "captura.db"
+    antiguo = Almacen(ruta)
+    antiguo._db.execute("INSERT INTO sesion VALUES (7, 'Antigua', NULL, 1, 2, 'completa')")
+    antiguo.cerrar()
+    monkeypatch.setattr(datos, "MIGRACIONES", todas)
+    almacen = Almacen(ruta)
+    almacen.organizar([7], [almacen.crear_carpeta("Salón")], [])
+    assert consultar(almacen, "SELECT sesion_id FROM sesion_carpeta") == [(7,)]
+    almacen.cerrar()
+
+
+def test_una_sesion_puede_estar_en_varias_carpetas(almacen):
+    salon, noche = almacen.crear_carpeta("Salón"), almacen.crear_carpeta("Noche")
+    una = almacen.iniciar("Una", None, [VACIA], [sensor()], 1000, [salon])
+    almacen.terminar(una, 5000, completa=True)
+    dos = iniciar(almacen, "Dos")
+    almacen.organizar([una, dos], [salon, noche], [])
+    lugares = "SELECT carpeta_id, sesion_id FROM sesion_carpeta ORDER BY 1, 2"
+    assert consultar(almacen, lugares) == [(salon, una), (salon, dos), (noche, una), (noche, dos)]
+    almacen.organizar([una], [], [salon, 99])
+    almacen.eliminar_carpeta(noche)  # Sus sesiones se conservan.
+    assert consultar(almacen, lugares) == [(salon, dos)]
+    assert consultar(almacen, "SELECT count(*) FROM sesion") == [(2,)]
+    almacen.eliminar(dos)
+    assert consultar(almacen, lugares) == []
+    assert consultar(almacen, "SELECT nombre FROM carpeta") == [("Salón",)]
+
+
+def test_carpetas_rechazadas(almacen):
+    salon, sesion = almacen.crear_carpeta("Salón"), iniciar(almacen)
+    otra = almacen.crear_carpeta("Otra")
+    almacen.renombrar_carpeta(salon, "SALÓN")  # Cambiar solo las mayúsculas sí se puede.
+    for accion in (
+        lambda: almacen.crear_carpeta("salón"),
+        lambda: almacen.renombrar_carpeta(otra, "salón"),
+    ):
+        with pytest.raises(OrdenRechazada, match="Ya existe la carpeta «SALÓN»"):
+            accion()
+    for accion in (
+        lambda: almacen.renombrar_carpeta(99, "Nueva"),
+        lambda: almacen.eliminar_carpeta(99),
+        lambda: almacen.organizar([sesion], [salon, 99], []),
+        lambda: almacen.organizar([sesion, 99], [salon], []),
+    ):
+        with pytest.raises(OrdenRechazada, match="no existe"):
+            accion()
+    assert consultar(almacen, "SELECT * FROM sesion_carpeta") == []  # Todo o nada.
 
 
 def test_guardar_nada_no_falla(almacen):

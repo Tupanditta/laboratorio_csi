@@ -4,6 +4,7 @@ import { boton, campo, direccion, escribir, h, selector } from "../comun/dom.js"
 import { crearEtapas, ESPECTRE, nombreAlgoritmo } from "../comun/etapas.js";
 import { avisoDeGrabacion } from "../comun/grabacion.js";
 import { cronometro, fechaHora, horaExacta } from "../comun/tiempo.js";
+import { enlaces, organizar } from "./carpetas.js";
 import { camposDescriptivos, cuantoDuro, estadoSesion, MODOS, RAIZ, RECUERDA, volver } from "./comun.js";
 import { analisisDe, cargarLinea, preparar } from "./linea.js";
 
@@ -14,8 +15,19 @@ export async function mostrar(contenido, url) {
   const cabecera = h("div");
   const cuerpo = h("div", { class: "pila" }, cargando());
   const editar = boton("Corregir", { icono: "editar", onclick: () => corregir() });
+  const carpetas = boton("Carpetas", { icono: "carpeta", onclick: async () => {
+    if (!(await organizar([sesion]))) return;
+    // Solo cambian las carpetas: lo que se estaba viendo se queda como está.
+    ({ carpetas: sesion.carpetas } = await pedir(`${RAIZ}/${id}`).catch(() => sesion));
+    pintarCarpetas();
+  } });
+  const suyas = h("div", { class: "fila" });
+  const pintarCarpetas = () => {
+    suyas.hidden = !sesion.carpetas.length;
+    suyas.replaceChildren(...enlaces(sesion.carpetas));
+  };
   const quitar = boton("Eliminar", { icono: "borrar", onclick: () => eliminar() });
-  const motivo = nota("El módulo de grabación no funciona: se puede consultar la sesión, pero no corregirla ni eliminarla.", { dibujo: "desconocido", hidden: true });
+  const motivo = nota("El módulo de grabación no funciona: se puede consultar la sesión, pero no corregirla, eliminarla ni cambiarla de carpeta.", { dibujo: "desconocido", hidden: true });
   let sesion = null;
   let disponible = false;
   let terminar = null;
@@ -24,10 +36,10 @@ export async function mostrar(contenido, url) {
     motivo.hidden = disponible;
     permitir();
     if (sesion?.estado === "en_curso" && grabacion?.disponible && grabacion.estado?.sesion_id !== id) cargar();
-  }), h("div", { class: "pila" }, motivo, cuerpo));
+  }), h("div", { class: "pila" }, motivo, suyas, cuerpo));
 
   const permitir = () => {
-    editar.disabled = !disponible;
+    editar.disabled = carpetas.disabled = !disponible;
     quitar.disabled = !disponible || sesion?.estado === "en_curso";
     quitar.title = sesion?.estado === "en_curso" ? "Antes hay que detenerla" : "";
   };
@@ -63,7 +75,8 @@ export async function mostrar(contenido, url) {
 
   function pintarCabecera() {
     permitir();
-    cabecera.replaceChildren(titulo(sesion.nombre, `${fechaHora(sesion.inicio)} · ${cuantoDuro(sesion)}`, h("div", { class: "fila" }, estadoSesion(sesion.estado), editar, quitar)));
+    pintarCarpetas();
+    cabecera.replaceChildren(titulo(sesion.nombre, `${fechaHora(sesion.inicio)} · ${cuantoDuro(sesion)}`, h("div", { class: "fila" }, estadoSesion(sesion.estado), carpetas, editar, quitar)));
   }
 
   function configuracion() {

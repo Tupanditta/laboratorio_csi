@@ -205,8 +205,13 @@ Solo para administradores. Consultarlas no necesita que `captura` esté en march
 
 | Petición | Para qué |
 |---|---|
-| `GET` | Sesiones y estado de la grabación. `?etiqueta=1&etiqueta=2` deja solo las que tienen ambas |
+| `GET` | Sesiones y estado de la grabación. `?etiqueta=1&etiqueta=2` deja solo las que tienen ambas; `?carpeta=1`, las de esa carpeta, y `?sin_carpeta=true`, las que no están en ninguna |
 | `GET /etiquetas` | Etiquetas que ya existen |
+| `GET /carpetas` | Carpetas, con cuántas sesiones tiene cada una |
+| `POST /carpetas` | Crear una carpeta (`nombre`) |
+| `PUT /carpetas/<id>` | Cambiarle el nombre |
+| `DELETE /carpetas/<id>` | Eliminarla. Sus sesiones se conservan |
+| `POST /carpetas/organizar` | Meter `sesiones` en las carpetas `anadir` y sacarlas de `quitar` |
 | `GET /grabacion` | Si se puede grabar y qué se está grabando |
 | `GET /<id>` | Configuración y recuento de datos recibidos y perdidos |
 | `GET /<id>/linea?sensor=<sensor>` | Lecturas y resultados en orden. `desde` y `hasta` eligen un tramo |

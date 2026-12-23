@@ -2,6 +2,7 @@ import { pedir } from "../comun/api.js";
 import { cargando, etiqueta, noDisponible, nota, ocupado, titulo, vacio } from "../comun/avisos.js";
 import { campo, h, selector } from "../comun/dom.js";
 import { avisoDeGrabacion } from "../comun/grabacion.js";
+import { casillas, leerCarpetas } from "./carpetas.js";
 import { camposDescriptivos, MODOS, RAIZ, RECUERDA, volver } from "./comun.js";
 
 export async function mostrar(contenido, url) {
@@ -25,11 +26,13 @@ export async function mostrar(contenido, url) {
     let casa;
     let vistos;
     let conocidas;
+    let carpetas;
     try {
-      [casa, vistos, conocidas] = await Promise.all([
+      [casa, vistos, conocidas, { carpetas }] = await Promise.all([
         pedir("/api/configuracion"),
         pedir("/api/laboratorio").catch(() => null), // Sin él no se sabe cuáles están conectados.
         pedir(`${RAIZ}/etiquetas`).catch(() => []),
+        leerCarpetas().catch(() => ({ carpetas: [] })),
       ]);
     } catch (error) {
       return cuerpo.replaceChildren(noDisponible(cargar, "No se pueden leer los sensores registrados."));
@@ -41,6 +44,7 @@ export async function mostrar(contenido, url) {
     const conectado = (id) => vistos?.sensores.find((s) => s.id === id)?.estado?.conectado === true;
     const habitacion = (id) => casa.habitaciones.find((h) => h.id === id)?.nombre ?? "Sin habitación";
     const descriptivos = camposDescriptivos(conocidas);
+    const enCarpetas = casillas(carpetas, (id) => String(id) === url.get("carpeta"));
     const sinCsi = nota("Ninguno de los sensores elegidos es de laboratorio: la sesión no tendrá la señal en bruto y no se podrá volver a analizar.", { clase: "discreta" });
     const malSensores = h("p", { class: "mal", role: "alert" });
     const mal = h("p", { class: "mal", role: "alert" });
@@ -79,6 +83,7 @@ export async function mostrar(contenido, url) {
           malSensores.textContent = "Elige al menos un sensor";
           return filas[0].casilla.focus();
         }
+        datos.carpetas = enCarpetas.filas.filter((f) => f.casilla.checked).map((f) => f.carpeta.id);
         datos.sensores = [];
         for (const { sensor, modo, distancia } of elegidas) {
           const escrito = distancia.entrada.value.trim().replace(",", ".");
@@ -100,6 +105,7 @@ export async function mostrar(contenido, url) {
     },
       nota(RECUERDA),
       ...descriptivos.nodos,
+      carpetas.length > 0 && h("fieldset", { class: "campo" }, h("legend", {}, "Carpetas (opcional)"), enCarpetas.nodo),
       h("fieldset", { class: "campo" }, h("legend", {}, "Sensores"), filas.map((f) => f.nodo), malSensores),
       sinCsi, mal,
       h("div", { class: "acciones" }, h("a", { class: "boton", href: "/sesiones" }, "Cancelar"), enviar));

@@ -7,7 +7,15 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from contratos.mensajes import Etiqueta, Modo, NombreSesion, Notas
+from contratos.mensajes import (
+    Carpetas,
+    Etiqueta,
+    Modo,
+    NombreCarpeta,
+    NombreSesion,
+    Notas,
+    SesionId,
+)
 from contratos.temas import SensorId
 from panel.sesiones.logica import DatoNoValido, SensorElegido, SesionDesconocida, Sesiones
 from panel.sesiones.ordenes import GrabacionNoDisponible, OrdenRechazada
@@ -36,6 +44,17 @@ class Descripcion(_Peticion):
 
 class NuevaSesion(Descripcion):
     sensores: Annotated[list[Sensor], Field(min_length=1, max_length=20)]
+    carpetas: Carpetas = ()
+
+
+class Carpeta(_Peticion):
+    nombre: NombreCarpeta
+
+
+class Organizacion(_Peticion):
+    sesiones: Annotated[list[SesionId], Field(min_length=1, max_length=1000)]
+    anadir: Carpetas = ()
+    quitar: Carpetas = ()
 
 
 @contextmanager
@@ -56,8 +75,12 @@ def crear_rutas(sesiones: Sesiones) -> APIRouter:
     rutas = APIRouter()
 
     @rutas.get("")
-    def lista(etiqueta: Annotated[list[IdBuscado], Query(max_length=20)] = []) -> dict:  # noqa: B006
-        return sesiones.lista(etiqueta)
+    def lista(
+        etiqueta: Annotated[list[IdBuscado], Query(max_length=20)] = [],  # noqa: B006
+        carpeta: IdBuscado | None = None,
+        sin_carpeta: bool = False,
+    ) -> dict:
+        return sesiones.lista(etiqueta, carpeta, sin_carpeta)
 
     @rutas.get("/etiquetas")
     def etiquetas() -> list[dict]:
@@ -66,6 +89,30 @@ def crear_rutas(sesiones: Sesiones) -> APIRouter:
     @rutas.get("/grabacion")
     def grabacion() -> dict:
         return sesiones.grabacion()
+
+    @rutas.get("/carpetas")
+    def carpetas() -> dict:
+        return sesiones.carpetas()
+
+    @rutas.post("/carpetas", status_code=201)
+    def crear_carpeta(datos: Carpeta) -> dict:
+        with _errores():
+            return {"id": sesiones.crear_carpeta(datos.nombre)}
+
+    @rutas.post("/carpetas/organizar", status_code=204)
+    def organizar(datos: Organizacion) -> None:
+        with _errores():
+            sesiones.organizar(datos.sesiones, datos.anadir, datos.quitar)
+
+    @rutas.put("/carpetas/{carpeta_id}", status_code=204)
+    def renombrar_carpeta(carpeta_id: Id, datos: Carpeta) -> None:
+        with _errores():
+            sesiones.renombrar_carpeta(carpeta_id, datos.nombre)
+
+    @rutas.delete("/carpetas/{carpeta_id}", status_code=204)
+    def eliminar_carpeta(carpeta_id: Id) -> None:
+        with _errores():
+            sesiones.eliminar_carpeta(carpeta_id)
 
     @rutas.get("/comparar")
     def comparar(a: IdBuscado, b: IdBuscado) -> dict:
@@ -93,7 +140,9 @@ def crear_rutas(sesiones: Sesiones) -> APIRouter:
     def iniciar(datos: NuevaSesion) -> dict:
         elegidos = [SensorElegido(s.id, s.modo, s.distancia_m) for s in datos.sensores]
         with _errores():
-            sesion_id = sesiones.iniciar(datos.nombre, datos.notas, datos.etiquetas, elegidos)
+            sesion_id = sesiones.iniciar(
+                datos.nombre, datos.notas, datos.etiquetas, elegidos, datos.carpetas
+            )
         return {"id": sesion_id}
 
     @rutas.post("/{sesion_id}/detener", status_code=204)
