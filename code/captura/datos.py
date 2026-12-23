@@ -85,6 +85,18 @@ MIGRACIONES: tuple[tuple[str, ...], ...] = (
         )""",
         "CREATE INDEX ix_resultado ON resultado (algoritmo_id, instante)",
     ),
+    (
+        """CREATE TABLE carpeta (
+            id     INTEGER PRIMARY KEY,
+            nombre TEXT    NOT NULL UNIQUE COLLATE NOCASE
+        )""",
+        """CREATE TABLE sesion_carpeta (
+            carpeta_id INTEGER NOT NULL REFERENCES carpeta (id) ON DELETE CASCADE,
+            sesion_id  INTEGER NOT NULL REFERENCES sesion (id) ON DELETE CASCADE,
+            PRIMARY KEY (carpeta_id, sesion_id)
+        )""",
+        "CREATE INDEX ix_sesion_carpeta ON sesion_carpeta (sesion_id)",
+    ),
 )
 PAGINAS_POR_VEZ = 2000  # Unos 8 MB
 
@@ -148,6 +160,7 @@ class Almacen:
         etiquetas: Iterable[Etiqueta],
         sensores: Iterable[SensorSesion],
         inicio: int,
+        carpetas: Iterable[int] = (),
     ) -> int:
         with self._transaccion():
             sesion_id = self._db.execute(
@@ -163,6 +176,7 @@ class Almacen:
                     for s in sensores
                 ],
             )
+            self._anadir_a_carpetas([sesion_id], carpetas)
         return sesion_id
 
     def _etiquetar(self, sesion_id: int, etiquetas: Iterable[Etiqueta]) -> None:
@@ -211,6 +225,64 @@ class Almacen:
             self._comprobar_que_existe(sesion_id)
             self._db.execute("DELETE FROM sesion WHERE id = ?", (sesion_id,))
             self._borrar_etiquetas_sin_uso()
+
+    # --- Carpetas ---
+
+    def crear_carpeta(self, nombre: str) -> int:
+        with self._transaccion():
+            self._comprobar_carpeta_libre(nombre)
+            carpeta_id = self._db.execute(
+                "INSERT INTO carpeta (nombre) VALUES (?)", (nombre,)
+            ).lastrowid
+        assert carpeta_id is not None
+        return carpeta_id
+
+    def renombrar_carpeta(self, carpeta_id: int, nombre: str) -> None:
+        with self._transaccion():
+            self._comprobar_carpeta(carpeta_id)
+            self._comprobar_carpeta_libre(nombre, carpeta_id)
+            self._db.execute("UPDATE carpeta SET nombre = ? WHERE id = ?", (nombre, carpeta_id))
+
+    def eliminar_carpeta(self, carpeta_id: int) -> None:
+        """Sus sesiones se conservan."""
+        with self._transaccion():
+            self._comprobar_carpeta(carpeta_id)
+            self._db.execute("DELETE FROM carpeta WHERE id = ?", (carpeta_id,))
+
+    def organizar(
+        self, sesiones: Iterable[int], anadir: Iterable[int], quitar: Iterable[int]
+    ) -> None:
+        """Mete esas sesiones en unas carpetas y las saca de otras. Todo o nada."""
+        sesiones = list(sesiones)
+        with self._transaccion():
+            for sesion_id in sesiones:
+                self._comprobar_que_existe(sesion_id)
+            # Sacarlas de una carpeta que ya no existe no es un error: ya no están en ella.
+            self._db.executemany(
+                "DELETE FROM sesion_carpeta WHERE carpeta_id = ? AND sesion_id = ?",
+                [(carpeta, sesion) for carpeta in quitar for sesion in sesiones],
+            )
+            self._anadir_a_carpetas(sesiones, anadir)
+
+    def _anadir_a_carpetas(self, sesiones: list[int], carpetas: Iterable[int]) -> None:
+        for carpeta_id in carpetas:
+            self._comprobar_carpeta(carpeta_id)
+            self._db.executemany(
+                "INSERT INTO sesion_carpeta VALUES (?, ?) ON CONFLICT DO NOTHING",
+                [(carpeta_id, sesion_id) for sesion_id in sesiones],
+            )
+
+    def _comprobar_carpeta(self, carpeta_id: int) -> None:
+        if not self._db.execute("SELECT 1 FROM carpeta WHERE id = ?", (carpeta_id,)).fetchone():
+            raise OrdenRechazada("Esa carpeta ya no existe")
+
+    def _comprobar_carpeta_libre(self, nombre: str, propia: int | None = None) -> None:
+        # Se compara en Python porque SQLite solo iguala mayúsculas sin tildes.
+        for carpeta_id, otro in self._db.execute("SELECT id, nombre FROM carpeta"):
+            if carpeta_id != propia and otro.casefold() == nombre.casefold():
+                raise OrdenRechazada(f"Ya existe la carpeta «{otro}»")
+
+    # --- Fin de una sesión ---
 
     def terminar(self, sesion_id: int, fin: int, completa: bool) -> None:
         with self._transaccion():

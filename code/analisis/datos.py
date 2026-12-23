@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 
-VERSION_CAPTURA = 1  # Esquema que se sabe leer.
+VERSION_CAPTURA = 2  # Esquema que se sabe leer.
 
 
 class SesionNoDisponible(Exception):

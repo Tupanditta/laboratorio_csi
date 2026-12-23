@@ -8,7 +8,7 @@ from pathlib import Path
 
 from panel.comun.base import abrir_ajena
 
-VERSION_CAPTURA = 1
+VERSION_CAPTURA = 2
 
 
 class ArchivoNoDisponible(Exception):
@@ -37,20 +37,34 @@ class Archivo:
         except (sqlite3.Error, OSError) as error:
             raise ArchivoNoDisponible(str(error)) from error
 
-    def sesiones(self, etiquetas: Sequence[int] = ()) -> list[dict]:
+    def sesiones(
+        self,
+        etiquetas: Sequence[int] = (),
+        carpeta: int | None = None,
+        sin_carpeta: bool = False,
+    ) -> list[dict]:
         """De la más reciente a la más antigua, solo las que tienen todas las etiquetas."""
         etiquetas = list(set(etiquetas))
-        filtro = ""
+        condiciones, valores = [], []
         if etiquetas:
             huecos = ", ".join("?" * len(etiquetas))
-            filtro = f"""WHERE (SELECT count(*) FROM sesion_etiqueta
-                         WHERE sesion_id = sesion.id AND etiqueta_id IN ({huecos})) = ?"""
+            condiciones.append(
+                f"""(SELECT count(*) FROM sesion_etiqueta
+                     WHERE sesion_id = sesion.id AND etiqueta_id IN ({huecos})) = ?"""
+            )
+            valores += [*etiquetas, len(etiquetas)]
+        if carpeta is not None:
+            condiciones.append("id IN (SELECT sesion_id FROM sesion_carpeta WHERE carpeta_id = ?)")
+            valores.append(carpeta)
+        if sin_carpeta:
+            condiciones.append("id NOT IN (SELECT sesion_id FROM sesion_carpeta)")
+        filtro = f"WHERE {' AND '.join(condiciones)}" if condiciones else ""
         with self._abrir() as db:
             sesiones = _objetos(
                 db.execute(
                     f"""SELECT id, nombre, inicio, fin, estado FROM sesion {filtro}
                         ORDER BY inicio DESC, id DESC""",
-                    [*etiquetas, len(etiquetas)] if etiquetas else [],
+                    valores,
                 )
             )
             suyas: dict[int, list[dict]] = {}
@@ -62,7 +76,34 @@ class Archivo:
                 suyas.setdefault(sesion_id, []).append(
                     dict(zip(("id", "nombre", "tipo"), etiqueta, strict=True))
                 )
-        return [sesion | {"etiquetas": suyas.get(sesion["id"], [])} for sesion in sesiones]
+            carpetas: dict[int, list[dict]] = {}
+            for sesion_id, carpeta_id, nombre in db.execute(
+                """SELECT sc.sesion_id, c.id, c.nombre
+                   FROM sesion_carpeta sc JOIN carpeta c ON c.id = sc.carpeta_id
+                   ORDER BY c.nombre"""
+            ):
+                carpetas.setdefault(sesion_id, []).append({"id": carpeta_id, "nombre": nombre})
+        return [
+            sesion
+            | {"etiquetas": suyas.get(sesion["id"], []), "carpetas": carpetas.get(sesion["id"], [])}
+            for sesion in sesiones
+        ]
+
+    def carpetas(self) -> dict:
+        """Cada carpeta con cuántas sesiones tiene, y cuántas hay en total y sin carpeta."""
+        with self._abrir() as db:
+            carpetas = _objetos(
+                db.execute(
+                    """SELECT c.id, c.nombre, count(sc.sesion_id) AS sesiones
+                       FROM carpeta c LEFT JOIN sesion_carpeta sc ON sc.carpeta_id = c.id
+                       GROUP BY c.id ORDER BY c.nombre"""
+                )
+            )
+            total, sin_carpeta = db.execute(
+                """SELECT count(*), count(*) FILTER (
+                       WHERE id NOT IN (SELECT sesion_id FROM sesion_carpeta)) FROM sesion"""
+            ).fetchone()
+        return {"carpetas": carpetas, "total": total, "sin_carpeta": sin_carpeta}
 
     def etiquetas(self) -> list[dict]:
         with self._abrir() as db:
@@ -105,6 +146,14 @@ class Archivo:
                     (sesion_id,),
                 )
             )
+            carpetas = _objetos(
+                db.execute(
+                    """SELECT c.id, c.nombre
+                       FROM sesion_carpeta sc JOIN carpeta c ON c.id = sc.carpeta_id
+                       WHERE sc.sesion_id = ? ORDER BY c.nombre""",
+                    (sesion_id,),
+                )
+            )
             for sensor in sensores:
                 for clave, tabla in (("lecturas", "lectura"), ("csi", "lote_csi")):
                     # La secuencia empieza en 0 y cada hueco es un dato perdido.
@@ -126,7 +175,8 @@ class Archivo:
         for algoritmo in algoritmos:
             algoritmo["parametros"] = json.loads(algoritmo["parametros"])
         return filas[0] | {
-            "etiquetas": etiquetas, "sensores": sensores, "algoritmos": algoritmos
+            "etiquetas": etiquetas, "carpetas": carpetas, "sensores": sensores,
+            "algoritmos": algoritmos,
         }  # fmt: skip
 
     def lecturas(

@@ -41,13 +41,17 @@ from captura.logica import (
 from contratos import temas
 from contratos.mensajes import (
     CorregirSesion,
+    CrearCarpeta,
     DetenerSesion,
+    EliminarCarpeta,
     EliminarSesion,
     EstadoCaptura,
     EstadoModulo,
     IniciarSesion,
     Mensaje,
     OrdenCaptura,
+    OrganizarSesiones,
+    RenombrarCarpeta,
     RespuestaCaptura,
     SaludModulo,
 )
@@ -191,16 +195,16 @@ class Servicio:
     def _responder(self, orden: OrdenCaptura, instante: int) -> None:
         respuesta = self._respuestas.get(orden.orden_id)
         if respuesta is None:
-            sesion_id, error = None, None
+            sobre, error = {}, None
             try:
-                sesion_id = self._obedecer(orden, instante)
+                sobre = self._obedecer(orden, instante)
             except OrdenRechazada as rechazo:
                 error = str(rechazo)
             except (sqlite3.Error, OSError) as fallo:
                 registro.error("No se ha podido cumplir la orden «%s»: %s", orden.accion, fallo)
                 error = "No se ha podido escribir en la base de datos"
             respuesta = RespuestaCaptura(
-                orden_id=orden.orden_id, correcta=error is None, error=error, sesion_id=sesion_id
+                orden_id=orden.orden_id, correcta=error is None, error=error, **sobre
             )
             self._respuestas[orden.orden_id] = respuesta
             if len(self._respuestas) > RESPUESTAS_RECORDADAS:
@@ -208,11 +212,12 @@ class Servicio:
         self._publicar(temas.CAPTURA_RESPUESTA, respuesta)
         self._publicar_estado()
 
-    def _obedecer(self, orden: OrdenCaptura, instante: int) -> int:
+    def _obedecer(self, orden: OrdenCaptura, instante: int) -> dict[str, int]:
+        """Cumple la orden y devuelve sobre qué sesión o carpeta ha actuado."""
         actual = self._grabacion.sesion_id if self._grabacion is not None else None
         match orden:
             case IniciarSesion():
-                return self._iniciar(orden, instante)
+                return {"sesion_id": self._iniciar(orden, instante)}
             case DetenerSesion(sesion_id=sesion_id):
                 if self._grabacion is None or sesion_id != actual:
                     raise OrdenRechazada("Esa sesión no se está grabando")
@@ -224,7 +229,18 @@ class Servicio:
                 if sesion_id == actual:
                     raise OrdenRechazada("No se puede eliminar la sesión que se está grabando")
                 self._almacen.eliminar(sesion_id)
-        return orden.sesion_id
+            case CrearCarpeta(nombre=nombre):
+                return {"carpeta_id": self._almacen.crear_carpeta(limpiar(nombre, "El nombre"))}
+            case RenombrarCarpeta(carpeta_id=carpeta_id, nombre=nombre):
+                self._almacen.renombrar_carpeta(carpeta_id, limpiar(nombre, "El nombre"))
+                return {"carpeta_id": carpeta_id}
+            case EliminarCarpeta(carpeta_id=carpeta_id):
+                self._almacen.eliminar_carpeta(carpeta_id)
+                return {"carpeta_id": carpeta_id}
+            case OrganizarSesiones():
+                self._almacen.organizar(orden.sesiones, orden.anadir, orden.quitar)
+                return {}
+        return {"sesion_id": orden.sesion_id}
 
     def _iniciar(self, orden: IniciarSesion, instante: int) -> int:
         if self._grabacion is not None:
@@ -233,7 +249,9 @@ class Servicio:
         revisar_inicio(orden, {s for s, conectado in self._conectados.items() if conectado})
         comprobar_espacio(self._libre(self._carpeta))
         self._cerrar_abandonada()
-        sesion_id = self._almacen.iniciar(nombre, orden.notas, etiquetas, orden.sensores, instante)
+        sesion_id = self._almacen.iniciar(
+            nombre, orden.notas, etiquetas, orden.sensores, instante, orden.carpetas
+        )
         sensores = [sensor.sensor_id for sensor in orden.sensores]
         self._grabacion = Grabacion(sesion_id, nombre, instante, sensores, self._configs)
         self._aviso, self._fallando_desde = None, None

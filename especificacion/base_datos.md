@@ -176,6 +176,19 @@ CREATE TABLE sesion_etiqueta (
 );
 CREATE INDEX ix_sesion_etiqueta ON sesion_etiqueta (etiqueta_id);
 
+CREATE TABLE carpeta (
+    id     INTEGER PRIMARY KEY,
+    nombre TEXT    NOT NULL UNIQUE COLLATE NOCASE
+);
+
+-- Una sesión puede estar en varias carpetas, o en ninguna.
+CREATE TABLE sesion_carpeta (
+    carpeta_id INTEGER NOT NULL REFERENCES carpeta (id) ON DELETE CASCADE,
+    sesion_id  INTEGER NOT NULL REFERENCES sesion (id) ON DELETE CASCADE,
+    PRIMARY KEY (carpeta_id, sesion_id)
+);
+CREATE INDEX ix_sesion_carpeta ON sesion_carpeta (sesion_id);
+
 -- Copia de la configuración de cada sensor al empezar la sesión.
 CREATE TABLE sesion_sensor (
     sesion_id   INTEGER NOT NULL REFERENCES sesion (id) ON DELETE CASCADE,
@@ -235,6 +248,7 @@ CREATE INDEX ix_resultado ON resultado (algoritmo_id, instante);
 ```
 
 - **Etiquetas:** toda sesión lleva al menos una de tipo `situacion` («habitación vacía», «una persona andando»). Las de tipo `configuracion` («antena externa», «placa junto a la ventana») son opcionales. `captura` comprueba esta regla antes de grabar.
+- **Carpetas:** agrupan sesiones para encontrarlas. Son solo organización: borrar una carpeta no borra sus sesiones, y puede haber carpetas sin ninguna. Se añadieron en la versión 2 del esquema.
 - **Una situación por sesión:** si cambia la situación, se graba otra sesión. Así, la etiqueta es válida para todos sus datos y sirve para medir los aciertos de un algoritmo.
 - **Configuración copiada:** la antena, la habitación y los parámetros pueden cambiar después, así que la sesión guarda los que tenía. Si un parámetro cambia durante la grabación, se añade otra fila en `sesion_algoritmo`.
 - **`pasos` en JSON:** cada algoritmo tiene pasos distintos, y así añadir uno no obliga a cambiar el esquema.

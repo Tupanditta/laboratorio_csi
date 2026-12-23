@@ -64,6 +64,25 @@ def test_lista_y_filtro_por_etiquetas(banco):
     assert [e["nombre"] for e in etiquetas] == ["vacía", "antena externa"]
 
 
+def test_carpetas(banco):
+    almacen, sesiones = banco
+    una, dos = grabar(almacen, "Una", inicio=1000), grabar(almacen, "Dos", [ANTENA], inicio=2000)
+    salon, noche = almacen.crear_carpeta("Salón"), almacen.crear_carpeta("Noche")
+    almacen.organizar([una], [salon, noche], [])
+    en_noche, en_salon = {"id": noche, "nombre": "Noche"}, {"id": salon, "nombre": "Salón"}
+    assert sesiones.carpetas() == {
+        "carpetas": [en_noche | {"sesiones": 1}, en_salon | {"sesiones": 1}],
+        "total": 2,
+        "sin_carpeta": 1,
+    }
+    assert sesiones.ver(una)["carpetas"] == [en_noche, en_salon]
+    assert [s["carpetas"] for s in sesiones._archivo.sesiones([])] == [[], [en_noche, en_salon]]
+    assert [s["id"] for s in sesiones._archivo.sesiones([], salon)] == [una]
+    assert [s["id"] for s in sesiones._archivo.sesiones([], sin_carpeta=True)] == [dos]
+    antena = next(e["id"] for e in sesiones.etiquetas() if e["nombre"] == "antena externa")
+    assert sesiones._archivo.sesiones([antena], salon) == []
+
+
 def test_ver_configuracion_y_datos_perdidos(banco):
     almacen, sesiones = banco
     sesion = sesiones.ver(grabar(almacen, datos=datos()))

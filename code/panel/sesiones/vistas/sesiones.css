@@ -30,3 +30,30 @@ textarea.entrada { min-height: 88px; resize: vertical; }
 .diferencias thead th { border: 0; color: var(--on-surface-variant); font-size: 12px; }
 .diferencias { table-layout: fixed; }
 @media (min-width: 840px) { .comparar { bottom: 16px; } .linea { top: 72px; } }
+
+/* --- Carpetas --- */
+
+.con-carpetas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+.carpetas { display: flex; gap: 8px; margin: 0 -16px; padding: 4px 16px; overflow-x: auto; scrollbar-width: thin; }
+.carpeta {
+  display: flex; flex: none; align-items: center; gap: 8px; min-height: 44px; max-width: 260px; padding: 0 14px; border: 1px solid var(--outline);
+  border-radius: 12px; background: var(--surface-container-low); font-weight: 600; text-align: left; cursor: pointer;
+}
+.carpeta span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carpeta[aria-current] { border-color: var(--primary-container); background: var(--primary-container); color: var(--on-primary-container); }
+.carpeta[aria-current] .tenue { color: inherit; }
+.carpetas .crear { flex: none; }
+.lista .en-carpeta, .en-carpeta { min-height: 44px; padding: 0 12px 0 10px; font-size: 12px; line-height: 16px; text-decoration: none; color: var(--on-surface); }
+.casillas { display: grid; max-height: 40dvh; overflow-y: auto; border: 1px solid var(--outline-variant); border-radius: 12px; }
+.marca-carpeta { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 44px; padding: 4px 12px; cursor: pointer; overflow-wrap: anywhere; }
+.marca-carpeta + .marca-carpeta { border-top: 1px solid var(--outline-variant); }
+.marca-carpeta input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+@media (min-width: 840px) {
+  .con-carpetas { grid-template-columns: 232px minmax(0, 1fr); }
+  .carpetas { display: grid; gap: 4px; margin: 0; padding: 0; overflow: visible; }
+  .carpeta { max-width: none; border-color: transparent; background: none; }
+  .carpeta:hover:not([aria-current]) { background: var(--surface-container); }
+  .carpeta .numero { margin-left: auto; }
+  .carpetas .crear { justify-content: flex-start; padding: 0 14px; }
+  .lista .en-carpeta, .en-carpeta { min-height: 28px; }
+}
