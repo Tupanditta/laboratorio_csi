@@ -75,6 +75,17 @@ def test_no_sigue_si_mosquitto_tiene_otra_configuracion(rutas):
         i.comprobar_servidor(rutas)
 
 
+def test_apparmor_deja_leer_las_claves_sin_perder_lo_que_hubiera(rutas):
+    assert i.permitir_en_apparmor(rutas) is None  # Un Ubuntu sin ese perfil.
+    perfil, propio = rutas.apparmor / "mosquitto", rutas.apparmor / "local/mosquitto"
+    propio.parent.mkdir(parents=True)
+    perfil.touch()
+    propio.write_text("/otra/ruta r,")
+    for _ in range(2):  # Repetir la instalación no duplica la regla.
+        assert i.permitir_en_apparmor(rutas) == perfil
+        assert propio.read_text() == f"/otra/ruta r,\n{rutas.broker}/* r,\n"
+
+
 def test_conserva_la_version_anterior(rutas):
     for nombre in ("1", "2", "3"):
         version = rutas.programa / "versiones" / nombre
