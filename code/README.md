@@ -2,6 +2,8 @@
 
 El diseño está en [`especificacion/design.md`](../especificacion/design.md). Las órdenes se ejecutan desde esta carpeta (`code/`), en Linux.
 
+Esta guía es para desarrollar. Para instalarlo en el servidor: [`despliegue/README.md`](despliegue/README.md).
+
 ## Preparar el entorno
 
 ```bash

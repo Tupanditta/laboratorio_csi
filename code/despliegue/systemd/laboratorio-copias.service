@@ -1,0 +1,21 @@
+[Unit]
+Description=Laboratorio CSI: copia de las bases de datos
+
+[Service]
+Type=oneshot
+User=laboratorio
+Group=laboratorio
+WorkingDirectory=/opt/laboratorio-csi/actual
+ExecStart=/opt/laboratorio-csi/actual/.venv/bin/python -m despliegue.copias /var/lib/laboratorio-csi /var/lib/laboratorio-csi-copias
+Nice=10
+IOSchedulingClass=idle
+UMask=0077
+StateDirectory=laboratorio-csi laboratorio-csi-copias
+StateDirectoryMode=0700
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
