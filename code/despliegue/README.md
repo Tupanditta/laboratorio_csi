@@ -75,7 +75,7 @@ Para vaciar después el histórico, **borrando todos los movimientos guardados**
 
 ```bash
 sudo systemctl stop laboratorio.target
-sudo rm /var/lib/laboratorio-csi/eventos.db*
+sudo sh -c 'rm /var/lib/laboratorio-csi/eventos.db*'
 sudo systemctl start laboratorio.target
 ```
 

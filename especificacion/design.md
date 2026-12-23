@@ -36,7 +36,7 @@ Este documento fija los lenguajes, herramientas, métodos y protocolos con los q
 - **`sqlite3` sin ORM:** el esquema ya está escrito en SQL y es pequeño; una capa más no aporta claridad.
 - **`systemd` en lugar de contenedores:** ya viene en Ubuntu Server, reinicia los procesos caídos y no añade carga al E6410.
 
-> Por comprobar en el E6410: que la versión elegida de NumPy funciona en su procesador, que no admite AVX.
+> Comprobado en el E6410: la versión elegida de NumPy funciona en su procesador, que no admite AVX. El instalador lo vuelve a comprobar en cada actualización.
 
 ---
 
@@ -179,7 +179,8 @@ Formato provisional para el simulador, versión `formato = 0`. El definitivo que
 | `panel` | `lab/v1/captura/orden` | `lab/v1/#` |
 
   Además, cada módulo publica en su propio `lab/v1/salud/<modulo>`. Los permisos del simulador se dan a identificadores concretos (`sim-1`, `sim-2`…), porque los comodines de MQTT no admiten prefijos parciales.
-- El broker escucha en la red local y en el propio servidor; el cortafuegos bloquea el resto (RES-21).
+- El broker escucha solo en dos direcciones: la del propio servidor y, cuando hay placas, la de la red local (RES-21). No basta con el cortafuegos, porque Tailscale añade sus propias reglas y puede dejar pasar lo que `ufw` bloquea.
+- En las versiones de Ubuntu con un perfil de AppArmor para Mosquitto, el instalador le permite leer sus contraseñas y permisos.
 - **Riesgo aceptado:** las placas se conectan sin TLS, protegidas solo por el cifrado de la Wi‑Fi. Quien ya esté dentro de la red local podría intentar leer ese tráfico. ESPHome admite TLS si más adelante se quiere añadir.
 
 ---
@@ -292,7 +293,7 @@ Los algoritmos de intensidad, caídas y conteo quedan `[por definir]` hasta tene
 - **Cuentas:** se gestionan con una orden de la sección `acceso` (CU-14).
 - **Identidad de Tailscale:** no se usa para entrar; el inicio de sesión propio es siempre obligatorio.
 
-> Por comprobar al desplegar: que Tailscale Serve indica la dirección de origen de cada petición (RNF-22 la necesita) y que su configuración se conserva al reiniciar el servidor.
+> Comprobado al desplegar: Tailscale Serve indica la dirección de origen de cada petición (RNF-22 la necesita) y su configuración se conserva al reiniciar el servidor.
 
 ---
 
@@ -304,7 +305,8 @@ Los algoritmos de intensidad, caídas y conteo quedan `[por definir]` hasta tene
 - Las bases se guardan en una carpeta configurable, fuera del repositorio en el servidor.
 
 ### Servicios
-- Un servicio de `systemd` por módulo, con un usuario del sistema sin privilegios.
+- Un servicio de `systemd` por módulo, con un usuario del sistema sin privilegios. Cada uno recibe solo su contraseña del broker y solo se comunica dentro del servidor.
+- Se instala y se actualiza con una orden, que conserva la versión anterior (`code/despliegue/README.md`).
 - Reinicio automático a los 5 s, sin límite de intentos (RNF-03).
 - Ningún módulo depende de que otro haya arrancado: si falta el broker, reintenta.
 - `analisis` tiene límites de memoria y procesador, para que no deje sin recursos a `ingesta`.
