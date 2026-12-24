@@ -22,8 +22,8 @@ def serve(destino="http://127.0.0.1:8000", funnel=False, sitio="servidor.ejemplo
     ("texto", "problema"),
     [
         (serve(), None),
-        (serve(funnel=True), "Internet"),
-        (serve(destino="http://127.0.0.1:9000"), "falta publicar"),
+        (serve(funnel=True), "--https=443 off"),
+        (serve(destino="http://127.0.0.1:9000"), "lleva a otro programa"),
         (serve(sitio="otro.ejemplo.ts.net:443"), "falta publicar"),
         ("{}", "falta publicar"),
         ("null", "falta publicar"),
@@ -34,6 +34,22 @@ def serve(destino="http://127.0.0.1:8000", funnel=False, sitio="servidor.ejemplo
 def test_tailscale(texto, problema):
     resultado = c.revisar_tailscale(texto, ORIGEN)
     assert resultado is None if problema is None else problema in resultado
+
+
+def test_tailscale_con_otro_programa_abierto_a_internet():
+    otro, panel = "servidor.ejemplo.ts.net:443", "servidor.ejemplo.ts.net:8443"
+    estado = {
+        "Web": {
+            otro: {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8080"}}},
+            panel: {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8000"}}},
+        },
+        "AllowFunnel": {otro: True},
+    }
+    assert c.revisar_tailscale(json.dumps(estado), f"{ORIGEN}:8443") is None
+    assert "otro programa" in c.revisar_tailscale(json.dumps(estado), ORIGEN)
+    assert "--https=10000 8000" in c.revisar_tailscale(json.dumps(estado), f"{ORIGEN}:10000")
+    estado["AllowFunnel"][panel] = True
+    assert "--https=8443 off" in c.revisar_tailscale(json.dumps(estado), f"{ORIGEN}:8443")
 
 
 @pytest.mark.parametrize(

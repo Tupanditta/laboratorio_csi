@@ -96,6 +96,20 @@ sudo ufw allow from 192.168.1.0/24 to any port 1883 proto tcp
 
 No abras el puerto 1883 en el router.
 
+## Compartir el servidor con otro programa
+
+Cada programa necesita su propio puerto en Tailscale. Si el otro ya usa la dirección sin puerto, publica el panel en el 8443 e indícaselo al instalador (el nombre del ejemplo es inventado):
+
+```bash
+tailscale serve status                        # Comprueba antes que el 8443 está libre
+sudo tailscale serve --bg --https=8443 8000
+sudo python3 -B -m despliegue.instalar --origen https://servidor.ejemplo.ts.net:8443
+```
+
+- Abre siempre el panel con esa dirección, puerto incluido. Con otra responde «Origen no permitido».
+- No publiques otro programa en el puerto del panel: le quitaría la dirección.
+- `tailscale serve reset` y `tailscale funnel reset` borran la configuración de todos los programas.
+
 ## Actualizar
 
 Detén antes cualquier grabación. En el repositorio descargado, desde `code/`:
