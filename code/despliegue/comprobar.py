@@ -136,21 +136,37 @@ def panel_responde() -> Resultado:
             time.sleep(1)
 
 
+def _destinos(sitio: dict) -> dict[str, str]:
+    manejadores = sitio.get("Handlers") or {}
+    return {ruta: m.get("Proxy") or "otro contenido" for ruta, m in manejadores.items()}
+
+
+def _es_el_panel(destino: str) -> bool:
+    return destino.rstrip("/") in {f"http://{h}:{PUERTO_PANEL}" for h in ("127.0.0.1", "localhost")}
+
+
 def revisar_tailscale(texto: str, origen: str) -> Resultado:
     """`texto` es la salida de `tailscale serve status --json`."""
     try:
         estado = json.loads(texto or "{}") or {}
     except ValueError:
         return "no se entiende la respuesta de tailscale"
-    if any((estado.get("AllowFunnel") or {}).values()):
-        return "Funnel está activado y abre el servidor a Internet: sudo tailscale funnel reset"
-    sitio = (estado.get("Web") or {}).get(f"{origen.removeprefix('https://')}:443") or {}
-    destino = ((sitio.get("Handlers") or {}).get("/") or {}).get("Proxy", "")
-    if destino.rstrip("/") not in (
-        f"http://127.0.0.1:{PUERTO_PANEL}",
-        f"http://localhost:{PUERTO_PANEL}",
-    ):
-        return f"falta publicar el panel: sudo tailscale serve --bg {PUERTO_PANEL}"
+    direccion = origen.removeprefix("https://")
+    panel = direccion if ":" in direccion else f"{direccion}:443"
+    puerto = panel.rpartition(":")[2]
+    webs, publicas = estado.get("Web") or {}, estado.get("AllowFunnel") or {}
+    # El servidor puede publicar otros programas, incluso en Internet: solo importa el panel.
+    for sitio, contenido in webs.items():
+        if publicas.get(sitio) and any(map(_es_el_panel, _destinos(contenido).values())):
+            abierto = sitio.rpartition(":")[2]
+            return f"está abierto a Internet: sudo tailscale funnel --https={abierto} off"
+    destino = _destinos(webs.get(panel) or {}).get("/")
+    if destino is None:
+        return f"falta publicar el panel: sudo tailscale serve --bg --https={puerto} {PUERTO_PANEL}"
+    if not _es_el_panel(destino):
+        return (
+            f"{origen} lleva a otro programa ({destino}). Mira «Compartir el servidor» en la guía"
+        )
     return None
 
 

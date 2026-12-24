@@ -34,6 +34,11 @@ def test_los_ajustes_se_conservan_al_actualizar(rutas):
     assert cambiado == {i.ORIGEN: ORIGEN, i.IP_LAN: "", "LAB_CONSERVACION_DIAS": "30"}
 
 
+def test_conserva_una_direccion_con_puerto(rutas):
+    guardar(rutas, i.decidir_ajustes(rutas, f"{ORIGEN}:8443", None))
+    assert i.leer_variables(i.decidir_ajustes(rutas, None, None))[i.ORIGEN] == f"{ORIGEN}:8443"
+
+
 def test_el_origen_sale_de_tailscale_y_si_no_se_pide(rutas, monkeypatch):
     with pytest.raises(i.ErrorDeInstalacion, match="--origen"):
         i.decidir_ajustes(rutas, None, None)
@@ -42,7 +47,15 @@ def test_el_origen_sale_de_tailscale_y_si_no_se_pide(rutas, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "origen", ["http://s.e.ts.net", f"{ORIGEN}/", "https://ejemplo.com", f"{ORIGEN}\nX=1"]
+    "origen",
+    [
+        "http://s.e.ts.net",
+        f"{ORIGEN}/",
+        "https://ejemplo.com",
+        f"{ORIGEN}\nX=1",
+        f"{ORIGEN}:443",
+        f"{ORIGEN}:",
+    ],
 )
 def test_rechaza_direcciones_del_panel_que_no_sean_de_tailscale(origen):
     with pytest.raises(i.ErrorDeInstalacion):

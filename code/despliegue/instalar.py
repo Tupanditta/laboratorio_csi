@@ -102,7 +102,9 @@ def ejecutar(*orden: str | Path) -> None:
 
 
 def comprobar_origen(texto: str) -> str:
-    if not re.fullmatch(r"https://[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net", texto):
+    """Con puerto si el 443 es de otro programa. El navegador nunca escribe «:443»."""
+    forma = r"https://[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net(:(?!443$)[1-9][0-9]{0,4})?"
+    if not re.fullmatch(forma, texto):
         raise ErrorDeInstalacion("La dirección del panel debe ser como https://nombre.red.ts.net")
     return texto
 
